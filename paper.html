@@ -327,6 +327,7 @@ Finally $x^{99} + 4u + 2b \le fa\log^4 b$, because $a = xb$ and $\log b \ge x^{\
 <p><em>Proof.</em> Take $e_\ell = D_X\,\mathrm{err}_\ell$. Then $\sum e_\ell\log\ell \le D_X\,u \le 2\dim S_{\mathrm{ram}}\,u$. At $\iota \mid \ell$, let $M$ be the module of ramified forms integral at $\iota$, and let $S_\iota$ be as in Input A3. By Lemma 7.2, $s\mathfrak{p}$ maps $S_\iota$ into integral target forms. Since $S_\iota$ has colength in $M$ dividing $\ell^{j}$ with $j \le e_\ell$, a matrix with determinant dividing $\ell^{j}$ carries any family in $M$ into $S_\iota$. Applying $s\mathfrak{p}$ carries the image family to integral forms. ∎ (<code>indexLe_of_mem_image_normalizedPoincare</code>)</p>
 <p><em>Proof of Theorem A(b).</em> Sort the family by translates $s \in t$. Bounds for the index add over a union of families (<code>TwistedLattice.indexLe_card_mul</code>), so Lemma 7.3 gives the bound $|t|\cdot\dim S_{\mathrm{ram}}\cdot 2u$. ∎ (<code>indexLe_normalizedPoincare</code>)</p>
 <p><strong>Status.</strong> The normalising factor, Lemmas 7.1–7.3 and both proofs were read against <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a> at commit <code>72fead1</code>. Inputs A1–A4 and the good-projection step are taken as stated. Writing out their proofs is the next part of the roadmap (<em>Sections still to be written</em>).</p>
+<p>Sketches of the proofs of these inputs, synthesised from the other accounts, are in §11. §15 lists what is still assumed.</p>
 <h2>§8. Proof of Theorem B: enough forms</h2>
 <p><em>Draft.</em></p>
 <p>This section proves Theorem B of §6. Most of it is linear algebra: a second-moment argument and a greedy covering, both proved in full in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/FewTranslates.lean">FewTranslates</a> and read here. The analytic input is two estimates for the Poincaré map, stated in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean">SpanningTheorem</a>.</p>
@@ -366,6 +367,7 @@ $$|t|\,D_X \le \tfrac52\big(1 + \log\tfrac{b^2}{2}\big)\,d \le 5d\log(1 + 2b^2),
 whose images span at least $(1 - 2/b^2)\,d$ dimensions. Since $\dim S_{\mathrm{ram}} \le D_X$, the first claim holds.</p>
 <p>The maps $s\mathfrak{p}$ are nonzero multiples of these maps, so they have the same images on $S_{\mathrm{ram}}$ (<code>range_normalizedPoincare</code>). Restricting from $S$ to $S_{\mathrm{ram}}$ loses at most $D_X - \dim S_{\mathrm{ram}} \le b^{-8}D_X$ dimensions per translate. In total that is at most $b^{-8}\cdot 5d\log(1 + 2b^2) \le 2d/b^2$. So the images of $S_{\mathrm{ram}}$ span at least $(1 - 2/b^2 - 2/b^2)\,d = (1 - 4/b^2)\,d$ dimensions. Finally $d \ge 1$ (<code>targetDim_pos</code>). ∎ (<code>enough_forms</code>)</p>
 <p><strong>Status.</strong> Lemmas 8.1 and 8.2 and the proof of Theorem B were read against <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/FewTranslates.lean">FewTranslates</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a> at commit <code>72fead1</code>. Inputs B1 and B2, and their combination into <code>isSpread_goodPoincare</code>, are taken as stated.</p>
+<p>Sketches of the proofs of these inputs, synthesised from the other accounts, are in §12. §15 lists what is still assumed.</p>
 <h2>§9. Proof of Theorem C: integral forms are long</h2>
 <p><em>Draft.</em></p>
 <p>This section proves Theorem C of §6. The argument is the product formula, applied once for each prime $\ell$ to a family <em>twisted by a character chosen for</em> $\ell$. The top level follows <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/TwistedLattice.lean">TwistedLattice</a> and was read against them. The inputs about Hecke $L$-values, denominators and single lifts are stated and not proved here.</p>
@@ -425,6 +427,7 @@ The first factor has height at most $2\delta$ (<code>heightLe_pow_mul_det_gram</
 $$0 \le c + 2\delta + n&#x27;(2x_1^2b^2 + b) + d\,(b + fa\log^4 b - h).$$
 By Lemma 9.3 the third term is at most $db$. Since $b \le fa\log^4 b$, both terms $db$ are absorbed, and $c + 2\delta \ge d\,(h - 3fa\log^4 b)$. ∎ (<code>integral_forms_long</code>)</p>
 <p><strong>Status.</strong> Heights, Proposition 9.1, Lemmas 9.2 and 9.3 and the proof of Theorem C were read against <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/TwistedLattice.lean">TwistedLattice</a> at commit <code>72fead1</code>. The heights calculus (<code>HeightLe.mul</code>, <code>.pow</code>, <code>.neg_le_of_norm_map_le</code>) and <code>heightLe_pow_mul_det_gram</code> were read for their statements and the outline of their proofs. Inputs C1–C5 are taken as stated. Together they hold most of the arithmetic of the proof: Hecke $L$-values, the exchange identity, and congruences with Selmer bounds.</p>
+<p>Sketches of the proofs of these inputs, synthesised from the other accounts, are in §13. §15 lists what is still assumed.</p>
 <h2>§10. The source of divisibility: theta functions at inert primes</h2>
 <p><em>Draft.</em></p>
 <p>Theorem A depends on the divisibility of the chain of lifts (Input A3 of §7). That divisibility comes from one phenomenon: the Taylor coefficients of theta functions of CM elliptic curves are divisible by unexpectedly high powers of primes that do not split. This section describes how the folder <code>New/Derivatives</code> (about 12,000 lines in 23 files) proves this.</p>
@@ -471,7 +474,221 @@ By Lemma 9.3 the third term is at most $db$. Since $b \le fa\log^4 b$, both term
 <h2>Why this produces the prime sum</h2>
 <p>The predicted divisibility $S_p$ at a non-split prime $p$ depends on the weight $\kappa(\tau)$ and on the partners $-p^e\tau$. Summed over primes with weight $\log p$, these local amounts make up the prime sum $s_{\mathrm{fin}}$ of §5, with $\Lambda_K(n) = \Lambda(n)(1 - \chi_d(n))$. Split primes contribute nothing, because they give no supersingular reduction. The places $-n\tau$ in the definition of $s_{\mathrm{fin}}$ are the partners of Fact 10.3. So the error term $R(y)$ of the prime sum enters the proof as the difference between this forced divisibility and the size of the same numbers. That size is measured by $s_\infty(j) = \log j! + j\log(M/\Omega)$.</p>
 <p>This matching of $S_p$ with $s_{\mathrm{fin}}$ comes from the module notes and the definitions in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/PrimeSums.lean">PrimeSums</a>. It is how the pieces are meant to fit, and it has not been checked line by line.</p>
-<h2>§11. The shorter proof: an index of its main statements</h2>
+<h2>§11. Inputs of Theorem A: size and divisibility of the chain</h2>
+<p><em>Draft.</em></p>
+<p><strong>How this section was written.</strong> It is a synthesis. The sketches it combines come from Eric Vergo's <a rel="noopener" href="https://eric-vergo.github.io/grh-lean/">GRH blueprint</a> (source <a rel="noopener" href="https://github.com/eric-vergo/grh-lean/tree/codex/grh-blueprint/grh/blueprint">here</a>, Apache-2.0, written with OpenAI Codex), Jimmie Adriazola's <a rel="noopener" href="https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/main/canonical">GRH manuscript</a> (CC BY 4.0), and the module notes of <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/">grh-lean</a> (Apache-2.0). It has been rearranged and reworded, and each step names its Lean declaration. These are proof <em>sketches</em>: each says why a step holds, not every detail. None of it has been checked line by line against Lean or refereed. Where Adriazola records a step as still assumed in the written mathematics, §15 says so.</p>
+<p>Theorem A (§7) rests on Inputs A1–A4. Together they say that the chain of lifts can be computed on the definite side, where it is a matrix of derivatives of CM theta functions. Its size is then bounded at every complex embedding, and its divisibility is bounded at every finite place by §10. The folder is <code>New/UpperBound</code>, about 35,000 lines.</p>
+<h2>11.1 The theta vector with integral values</h2>
+<p>A <em>tight frame</em> is a family of vectors $w_i$ with multiplicities $c_i$ such that $\sum_i c_i\,(\sigma w_i)\overline{(\tau w_i)} = M\,\delta_{\sigma\tau}$ at all pairs of infinite places. It reconstructs a vector from its inner products with the $w_i$, up to the scalar $M$. Powers of a primitive root of unity give such a frame in the chosen CM lattice.</p>
+<blockquote>
+<p><strong>Lemma 11.1 (a frame gives an integral theta vector).</strong> Pull back one-variable theta sections along the linear forms of a tight frame and multiply them. The product is the theta function of a finite adelic vector with integral values, and it has the prescribed translation law. (<code>exists_isResolutionProduct_of_isTightFrame</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> The tight-frame identity says that the pulled-back Hermitian forms add up to the right scale. The area of the one-variable lattice fixes the constant. The linear forms carry periods to periods, which gives the translation law. Fourier inversion on the finite quotient recovers the vector, and its entries are integral torsion values of the one-variable sections. ∎</p>
+<p>The <em>integral vacuum</em> is one such vector. Its translates under the finite Heisenberg and Weil actions span the modules of <em>standard data</em>. Normalising the Taylor variables by the CM period makes derivative bounds at the complex and the finite places comparable.</p>
+<blockquote>
+<p><strong>Lemma 11.2 (size of a jet).</strong> A finite combination of vacuum translates whose absolute coefficients have bounded sums at every conjugate has a jet along products of minors (a <em>Schur jet</em>) of bounded Weyl norm at every conjugate. (<code>sqrt_weylNormSq_schurJet_le_of_isVacuumCombination</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Pair the jet with a covector of norm at most one, so that it becomes an ordinary differential operator. The conjugation law of the normalised theta vector turns the conjugate jet into the same operator on the conjugate datum. Bound term by term with the growth bound for the Schur coefficient polynomial and the scalar jet estimate. Then take the supremum over unit covectors. ∎</p>
+<blockquote>
+<p><strong>Lemma 11.3 (integral branching).</strong> For two interlacing Young diagrams there is an integral branching matrix that intertwines the block action, up to the required determinant twist. It has an explicit bound on its squared norm and spans the equivariant maps. (<code>exists_branching_matrix</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Separate the columns that lose a box on restriction from those that keep one. The full-height columns give determinant factors. Build the branching polynomial from these minors and clear the denominators of its Weyl-kernel realisation, keeping track of the multiple used. Uniqueness: scale to match any other equivariant map on one highest-weight coefficient. The difference then vanishes there, and cyclicity under the triangular group makes it vanish everywhere. ∎</p>
+<h2>11.2 Input A1: the seesaw identity</h2>
+<blockquote>
+<p><strong>Lemma 11.4 (glued level).</strong> The congruence conditions on the smaller unitary group put its embedded element in the level of the glued lattice. (<code>inclXFin_mem_levelOf</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Write the element minus the identity in a frame adapted to the glued lattice. One column of the change of basis has a uniformiser in its denominator. The congruence on the last row cancels it, and the unitary relation controls the conjugate column. ∎</p>
+<p><em>Sketch of Input A1</em> (<code>seesaw_identity</code>). Pair the lower chain $\iota_\vartheta(\mathcal{P}\varphi)$ with a test vector and move each theta kernel across the pairing, in reverse order. Unfolding gives the real evaluation integral times a weighted sum over finite classes. By Lemma 11.4 the translated finite data descend to the glued level, so the expansion is an admissible chain datum $\Psi$. The constant $c_{ss}$ comes from the real evaluation and the fixed measures alone. So $c_{ss}$ does not depend on the twist, while $\Psi$ may. That is why one normalisation serves the whole family. At the definite end, the remaining pairing is the inner product with the restricted form. ∎</p>
+<p>The identity allows a zero image. Theorem B supplies non-vanishing on average.</p>
+<h2>11.3 Input A2: the size of the composite lift</h2>
+<p><em>Sketch of Input A2</em> (<code>weylNormSq_compositeLift_le</code>). Expand the composite lift in vacuum translates. Each stage is a jet along a product of minors, with weight $\kappa_j(\tau)$ at each place. By Lemma 11.2 the cost of a jet of order $j$ is the Gaussian charge $s_\infty(j) = \log j! + j\log(M/\Omega)$ of §5, plus lower-order terms. Branching between stages (Lemma 11.3) costs only a bounded factor. Adding over the $m$ stages and the $k$ source directions gives the exponent $\beta = h - m\,\mathrm{rem} + 2\sum g^+_\ell\log\ell + u$ of Input A2. The exact bookkeeping between $s_\infty$, the prime sums at the weights and the gain asked of the chain is recorded in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Size/Estimates.lean">Estimates</a> and has not been checked here. ∎ (Folder <code>New/UpperBound/Size</code>, about 2,200 lines; <code>Kernels</code>, 1,800.)</p>
+<h2>11.4 Input A3: the divisibility of the composite lift</h2>
+<p>The divisibility at a non-split prime $\ell$ is the count of §10, Fact 10.5. Two places need more.</p>
+<p><strong>Marked places.</strong> At a few places the count misses some height-one columns. The fix is to apply a scaled Hecke operator first.</p>
+<blockquote>
+<p><strong>Lemma 11.5 (Stepanov's count on root subgroups).</strong> If every rank-two root-subgroup translate satisfies the lower bound on order plus depth, then a coefficient of positive <em>defect</em> satisfies a stronger bound, gaining one third of its defect. (<code>mem_gaussFiltration_sub_defect_div_three</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Vary a root-subgroup parameter. The coefficients become polynomials over the residue field. Stepanov's method bounds how many high-order zeros a non-zero polynomial of the allowed degree can have. Applied to the extremal terms, this forces an offending least term to have non-positive defect, which contradicts the depth bound. ∎</p>
+<p>This is where Stepanov's method, which Alpöge names as the origin of the proof, enters the formal argument.</p>
+<blockquote>
+<p><strong>Lemma 11.6 (averaging).</strong> One averaging operator makes the high-defect coefficients divisible in every block-diagonal translate at once. Its pairing with an admissible test vector agrees with a fixed multiple of the original pairing, modulo the prescribed power. (<code>exists_average_mem_defectConditions_and_dvd_sub</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Build partial averages indexed by subsets of the tensor copies. Adding one copy changes the pairing by a multiple of the required power, by Lemma 11.5. Telescope from the empty subset to all copies. ∎</p>
+<blockquote>
+<p><strong>Lemma 11.7 (dimension count).</strong> If the allowed defect is small relative to the degree, the parahoric index times the dimension of the bounded-defect space is at most $(1 + \varepsilon)$ times the full monomial count. (<code>index_mul_finrank_defectConditions_le</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Take leading monomials after translating the flag. Their exponents lie in a cone, cut out by the defect inequalities, inside a slab cut out by the degrees. Count the lattice points in a slightly enlarged slab. The cone's share of the slab cancels the parahoric and Levi indices. ∎</p>
+<blockquote>
+<p><strong>Lemma 11.8 (marked Hecke operators).</strong> After scaling by its prime power, a marked Hecke operator preserves the integral source lattice. It covers that lattice, to a specified depth, up to a colength that Lemmas 11.5–11.7 bound. (<code>IsMarked.isOntoUpToColength_scaledHeckeOperator</code>)</p>
+</blockquote>
+<p><strong>The level prime $N$.</strong> Two consecutive glued lifts can be rewritten as direct lifts, at the price of an explicit scalar. At $N$ each direct step loses at most the number of places times the weight. Over the chain the gauge is at most $N^{2mfb}$ (<code>gaugeLe_compositeLift_at_N</code>).</p>
+<p><strong>The budget.</strong> The allowed losses $\mathrm{err}_\ell$ vanish except at the level prime $N$ and at primes that are $c$, $mc - 1$ or $mc + 1$ for some $c \le x_1$. So the weighted sum $\sum\mathrm{err}_\ell\log\ell$ is at most four harmonic sums, which fits in $u$ (<code>sum_allowedLoss_mul_log_le</code>).</p>
+<p><em>Sketch of Input A3</em> (<code>exists_err_gaugeLe_compositeLift</code>). At small non-split primes, apply the product of scaled Hecke operators (Lemma 11.8). This moves to forms that satisfy the full marked jet estimate of Fact 10.5. Restrict to their image and pay its colength once, <em>before</em> the twist is chosen, so the same submodule $S_\iota$ serves every twist of level prime to $\ell$. At $N$ use the direct-lift bound. At all other primes the integral datum already has the required bound. ∎ (Folders <code>New/UpperBound/Divisibility</code>, 6,000 lines; <code>ElementaryDivisors</code>, 8,300.)</p>
+<h2>11.5 Input A4: short source forms</h2>
+<p><em>Sketch of Input A4</em> (<code>span_isShort_ramifiedSourceForms_eq_top</code>). The source forms live on a definite group, so each is a function on finitely many classes. As Adriazola describes it, a box count with its own conductor and norm estimates gives a spanning family of integral forms whose values have small conjugates. The same kind of short-basis argument is used again, with a different box count, for the auxiliary forms of Theorem C (§13.6). ∎ (<code>New/UpperBound/Size/ShortColumns</code>.)</p>
+<h2>§12. Inputs of Theorem B: the two moments</h2>
+<p><em>Draft.</em></p>
+<p><strong>How this section was written.</strong> It is a synthesis. The sketches it combines come from Eric Vergo's <a rel="noopener" href="https://eric-vergo.github.io/grh-lean/">GRH blueprint</a> (source <a rel="noopener" href="https://github.com/eric-vergo/grh-lean/tree/codex/grh-blueprint/grh/blueprint">here</a>, Apache-2.0, written with OpenAI Codex), Jimmie Adriazola's <a rel="noopener" href="https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/main/canonical">GRH manuscript</a> (CC BY 4.0), and the module notes of <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/">grh-lean</a> (Apache-2.0). It has been rearranged and reworded, and each step names its Lean declaration. These are proof <em>sketches</em>: each says why a step holds, not every detail. None of it has been checked line by line against Lean or refereed. Where Adriazola records a step as still assumed in the written mathematics, §15 says so.</p>
+<p>Theorem B (§8) rests on two moment estimates, Inputs B1 and B2, and on a count of the target dimension. The folder is <code>New/Spanning</code>, about 59,000 lines, with discrete-series background in <code>New/Appendix</code> and <code>Lib/DiscreteSeries</code>.</p>
+<p>The idea fits in one example. In $\mathbb{C}^2$, the inclusion of a coordinate line overlaps itself fully and overlaps its swapped copy not at all, so two translates span the plane. The proof replaces exact orthogonality by a bound on the sum of squared overlaps. For a translate $s$ the overlap is $\Vert B^* s B\Vert_{HS}^2$, where $B$ is the scaled Poincaré map.</p>
+<h2>12.1 Counting the target on a definite group</h2>
+<blockquote>
+<p><strong>Lemma 12.1 (trace comparison).</strong> Under the stated gap, level, field and test-function conditions, a finite Hecke operator has the same trace on spaces of forms for two unitary groups that differ only at the real places. (<code>trace_comparison</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Multiply each trace by the level volume and write it as a geometric sum over characteristic polynomials. A test function cuspidal at one split place restricts the classes that occur. A polynomial with a root off the unit circle at some real place contributes zero (Lemma 12.2). For the elliptic terms, compare the finite orbital integrals and count the real sign assignments. The two sides then agree polynomial by polynomial. ∎</p>
+<blockquote>
+<p><strong>Lemma 12.2 (off-circle roots).</strong> If $B \ge 13n^3$ and a rational element with irreducible characteristic polynomial has a root off the unit circle at a real place, its cusp-kernel orbital integral vanishes. (<code>orbitalIntegral_eq_zero</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Diagonalise at that place and let $H$ be the log-norm of the corresponding row. Translating by the element adds $\log|\lambda| \ne 0$ to $H$, while the centraliser only shifts $H$ by constants. Inserting this into the integral shows that $\log|\lambda|$ times the integral is $0$. ∎</p>
+<p>Two finiteness facts make the traces meaningful. Cusp forms of a fixed finite level with a sufficiently decaying kernel form a finite-dimensional space (<code>finite_levelSpace</code>). The lattice-point count is integrable on the adelic quotient (<code>lintegral_encard_ne_top</code>).</p>
+<p>Applying Lemma 12.1 to the identity on the good part gives the target dimension $d$ as a mass on a definite companion group (<code>targetDim_eq_finrank_goodForms_spaceW</code>). Applying it to Hecke operators also matches multiplicities of eigensystems, which Theorem C uses.</p>
+<h2>12.2 Input B1: the near-isometry</h2>
+<p>Unfold the overlap $B^* s B$. Its matrix, in two source classes and one element of the residual level group, is a sum of amplitudes over rational elements with prescribed reduction. The identity element gives the main term.</p>
+<p><strong>The real places.</strong> The discrete-series coefficient is averaged against a Bessel character. A Laplace-method lower bound on an oscillatory period (<code>laplace_method</code>, after moving the stationary region to the identity) shows that this average has positive $L^2$ norm, so it can be normalised. Its tail decays like a negative power of the Bessel length, so it can be cut off with small loss (<code>exists_isCutPair_besselAverage</code>). This gives a <em>filling</em> at every real place (<code>isDiscreteSeriesBessel_filling_besselSystem</code>). Projection onto the lowest compact type separates into a product of values (<code>integral_conj_weightMinors_lowestKType_mul_dsCoeff</code>).</p>
+<blockquote>
+<p><strong>Block estimate behind Input B1</strong> (<code>HasAmplitudeBlocks.hilbertSchmidtNorm_sub_one_sq_le</code>). For a map with the prescribed amplitude blocks and filling, $\Vert B^*B - 1\Vert_{HS}^2 \le b^{-12}\dim S$. Input B1, as stated in §8, follows after the good projector and the bad-type count of §12.4.</p>
+</blockquote>
+<p><em>Sketch.</em> Expand the identity overlap in amplitude blocks and subtract the diagonal main term before squaring. What remains consists of non-identity terms. Each is bounded by the cut-off Bessel estimates and the lattice counts below. ∎</p>
+<h2>12.3 Input B2: the second moment</h2>
+<p>Squaring an overlap produces <em>pairs</em> of rational terms. Sort them by their <em>link</em>, the way a term and its inverse act on the orthogonal complement.</p>
+<ul>
+<li><strong>Different links</strong> (<code>secondMoment_remainingTerms_le</code>). Bound each amplitude by its size. The lattice constraints give a factor $b^{-kf}$ against the identity moment.</li>
+<li><strong>Same link, open reduction</strong> (<code>linkSecondMoment_isOpenElement_le</code>). A shared vector forces the term into a specific Bruhat cell (<code>CharsAgree.exists_hasCellRank</code>). Quadrics are solved in blocks (<code>isSolvedIn_quadricMeasure</code>, with polar coordinates on spheres). A Fourier estimate between two quadric fibres (<code>fourierSqNormLe</code>) and a one-sided Poisson sieve (<code>Filling.sieve</code>) bound the class sums by local densities. Each place where a fixed vector restricts the term gains $b^{-6\cdot\mathrm{rank}}$.</li>
+<li><strong>Same link, non-open reduction.</strong> A relevant minor vanishes, and the total mass is small.</li>
+</ul>
+<blockquote>
+<p><strong>Block estimate behind Input B2</strong> (<code>HasAmplitudeBlocks.sum_hilbertSchmidtNorm_sq_le</code>). The sum of the squared overlaps is at most $(1 + 9b^{-4})$ times the model main second moment.</p>
+</blockquote>
+<p>The model main moment is the square of the source dimension divided by the product of a Bessel degree and a mass. By §12.1 that product is related to the target dimension, which turns the block estimate into Input B2 in the form stated in §8.</p>
+<h2>12.4 From moments to dimension</h2>
+<p><strong>Bad types.</strong> The good-type projector $e_0$ is a sum of idempotents indexed by tuples of polynomials at the two level primes. A tuple is <em>bad</em> if it uses a forbidden root of unity or has no primitive factor. Counting these bounds the mass lost at the identity by $e_0$ (<code>re_coeff_one_sub_sum_tupleIdem_le</code>).</p>
+<blockquote>
+<p><strong>Lemma 12.3 (spreading).</strong> For a subspace that fills a share $\alpha$ of the target, some projected translate has preimage of dimension at most $\frac{1}{2}(1 + \alpha + 3/(8b^2))\dim S$. (<code>isSpread_goodPoincare</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> This is Lemma 8.1 applied with $\varepsilon = 1/(8b^2)$, using B1, B2 and the bad-type count. Scaling by non-zero constants does not change preimage dimensions. ∎</p>
+<p>The greedy covering (Lemma 8.2) then proves Theorem B. Each new translate cuts the missing share by a factor $1 - 2v/(5d)$, and $\lceil\log(b^2/2)/r\rceil$ steps suffice.</p>
+<p><strong>What Adriazola records as still assumed here.</strong> The one-term multiplicity, the local kernel bounds, the orbital-integral comparison and compatible measures for the filling. In the trace comparison, the global pretrace expansion and the matching of elliptic terms. See §15.</p>
+<h2>§13. Inputs of Theorem C: one lift at a time</h2>
+<p><em>Draft.</em></p>
+<p><strong>How this section was written.</strong> It is a synthesis. The sketches it combines come from Eric Vergo's <a rel="noopener" href="https://eric-vergo.github.io/grh-lean/">GRH blueprint</a> (source <a rel="noopener" href="https://github.com/eric-vergo/grh-lean/tree/codex/grh-blueprint/grh/blueprint">here</a>, Apache-2.0, written with OpenAI Codex), Jimmie Adriazola's <a rel="noopener" href="https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/main/canonical">GRH manuscript</a> (CC BY 4.0), and the module notes of <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/">grh-lean</a> (Apache-2.0). It has been rearranged and reworded, and each step names its Lean declaration. These are proof <em>sketches</em>: each says why a step holds, not every detail. None of it has been checked line by line against Lean or refereed. Where Adriazola records a step as still assumed in the written mathematics, §15 says so.</p>
+<p>Theorem C (§9) rests on Inputs C1–C5. The difficulty: at a finite prime the convenient lift is a <em>twist</em> of the one measured at infinity. So the proof needs (1) to express the chain determinant through single lifts and Hecke values, (2) to bound the height of each single-lift ratio, and (3) to pay for the denominators that appear when congruent eigensystems are separated. Folders: <code>New/Determinant</code> (21,700 lines), <code>New/OneLift</code> (17,300), <code>New/Congruences</code> (34,800).</p>
+<h2>13.1 The norm of a theta lift</h2>
+<blockquote>
+<p><strong>Lemma 13.1 (doubling).</strong> When the target rank exceeds twice the source rank, the Petersson pairing of two theta lifts is an integral of the Weil matrix coefficient against a translate of the inputs. (<code>SiegelWeil.inner_product_formula</code>)</p>
+</blockquote>
+<p><em>Sketch.</em> Expand both lifts in the Petersson integral. The doubling identity writes the inner integral as a volume times a sum over rational source points. Interchange the integrals, which absolute integrability allows, and unfold against a fundamental domain. ∎</p>
+<blockquote>
+<p><strong>Lemma 13.2 (Rallis).</strong> For sharp finite data, the pairing is a Petersson pairing against a Rallis series. The non-zero real constant can be fixed before the finite data. (<code>exists_petersson_formLift_eq_rallisSeries</code>) If a lift with sharp data vanishes, so does the real convolution of its input (<code>realConv_eq_zero_of_lift_eq_zero</code>).</p>
+<p><strong>Lemma 13.3 (adjoint).</strong> On stage-$j$ forms, a single lift followed by its adjoint is the twisted Rallis operator, times the twist factor and a non-zero stage constant. (<code>exists_adjoint_singleLift_comp_eq</code>)</p>
+</blockquote>
+<p>Because the stage constant does not depend on the twist, it cancels when the twisted and untwisted determinants are compared.</p>
+<h2>13.2 Input C3: exchanging adjacent lifts</h2>
+<blockquote>
+<p><strong>Lemma 13.4 (exchange).</strong> For complementary ranks and signatures there are real data such that two kernel integrals agree up to a scalar. Its squared absolute value is a product of partial Hecke $L$-values. (<code>Exchange.exchange_identity</code>) With matched data, one side becomes a definite class sum (<code>exists_stdClassSum_eq_mul_integral_modKernel</code>).</p>
+<p><strong>Lemma 13.5 (one square).</strong> Going around two sides of a square of lifts and transposed lifts equals going around the other two sides, times the exchange scalar. (<code>one_square_identity_of_isEdgeFamily</code>)</p>
+</blockquote>
+<p><em>Sketch of Input C3.</em> Pass from one extreme path to the other through $m^2$ squares. Each square contributes an exchange scalar. With Lemma 13.3 the chain Gram determinant factors as single-lift determinants times Hecke values. The real choice is uniform, so the same identity holds before and after twisting. ∎</p>
+<blockquote>
+<p><strong>Input C5 (injectivity)</strong> (<code>lowerChainAtLevel_injective</code>). The lower chain is injective, so the Gram determinant of an independent family is non-zero. <em>Sketch.</em> Take both arguments equal in the chain inner-product identity. A zero output makes a weighted chain have norm zero, and triangular injectivity forces the input to vanish. ∎</p>
+</blockquote>
+<h2>13.3 Input C2: one lift</h2>
+<p><em>Construction.</em> For one lift, build a comparison operator from a gluing map and its adjoint. A frame splits it into rank-one terms. This gives an integrality estimate and a complex size estimate.</p>
+<ol>
+<li><strong>False lifts.</strong> Some forms pass the local Hecke test but are orthogonal to the genuine lifts. Their period class sums vanish (<code>stdClassSum_period_eq_zero</code>), so the comparison operator ignores them.</li>
+<li><strong>Size.</strong> One common scaling makes the left-side series integral away from the twist conductor, with conjugates bounded by $\exp(fmb\log^2 b)$ (<code>exists_isIntegralAndSmall_leftSideSeries</code>).</li>
+<li><strong>Three exchanges.</strong> These write the test function as a scalar times the last left side. The squared scalar is a fixed constant divided by a product of Hecke values (<code>exists_mul_thirdExchangeLeftSide_eq_choiceFn</code>).</li>
+<li><strong>Enough tests.</strong> If every pairing with the test functions vanishes, the form vanishes. Normalise at a point of maximal norm. The discarded terms are at most $(4B+1)^2/B^{19} &lt; 1$ for $B &gt; 10$ (<code>eq_zero_of_integral_choiceFn_thetaKernelPairing</code>). So the period lift is injective (<code>periodLift_injective</code>).</li>
+<li><strong>Hecke values.</strong> The height of the inverse ratio of the Hecke products is bounded using the sharp witnesses of §10, Fact 10.6, for the rank-one theta values. The regular family bounds the ramified factors (<code>heightLe_inv_heckeValueProd_div</code>).</li>
+</ol>
+<p><em>Sketch of Input C2</em> (<code>heightLe_liftDeterminant_ratio</code>). Compress the comparison operator to the genuine lifts and take determinants. The frame gives the size, and clearing the projection (§13.4) gives the finite denominator. Compare the twisted and untwisted identities: the common normalisation cancels. What remains is the comparison-determinant ratio and the inverse Hecke product. This gives a height bound per stage of $d\,(fa\log^4 b/m - k\cdot\text{direction amount})$. Summed over the $m$ stages it is $-d\,h$. ∎</p>
+<p>This is how the main amount $h$, which Theorem A charged as a cost, reappears in Theorem C as a lower bound.</p>
+<h2>13.4 Paying for congruences</h2>
+<p>Two integral eigenvalues that are congruent modulo $\ell$ cannot be separated integrally: projecting onto one eigenline divides by their difference. The proof bounds these denominators with Galois cohomology.</p>
+<ol>
+<li><strong>Galois representations</strong> (<code>exists_isMainSummand_descentPair</code>). A Hecke system in a non-zero good form gives a main Galois summand of rank $r$ for the descent pair at each stage. Its Frobenius traces match the Hecke polynomial.</li>
+<li><strong>Cocycle counts</strong> (<code>hasFewCocycles_of_central</code>, <code>exists_length_shaOdd_le</code>). There are uniform bounds on trivialised and odd cocycles, the latter through Stickelberger annihilators. One integer bounds all of them.</li>
+<li><strong>Local conditions at $\ell$</strong> (<code>hasCupExponent_of_isTameType</code>, <code>summand_defect_le_at_place</code>). In a Kummer chart with separated Hodge–Tate jump windows, a controlled power of $p$ makes the cup product a coboundary, for $p \ge 7$, with exponent at most $10^4(K + \lfloor\log_p(2(b+W))\rfloor)$. This bounds the local dual defect.</li>
+<li><strong>Ribet's construction</strong> (<code>ribet_columns</code>, <code>exists_diagOp_mem_ellIntegralForms</code>). Auxiliary primes arranged in a <em>prime triangle</em>, with tame relations, give columns with controlled valuations. Patching then turns the scaled diagonal Hecke action back into an integral operator.</li>
+<li><strong>Clearing bound</strong> (<code>denominatorLe_clearingBound</code>). The projection denominator at $\ell$ is at most the clearing bound times $\log\ell$.</li>
+</ol>
+<h2>13.5 Input C1: a regular family of twists</h2>
+<p><em>Sketch of Input C1</em> (<code>exists_isRegularFamily</code>). At each prime, tied auxiliary primes shorten the Selmer groups (<code>exists_isTiedPrimes_card_le_and_length_le</code>). A finite family of polynomial conditions is then tested at one tuple of roots of unity minus one (<code>exists_rootsOfUnity_ellVal_eval_le_add</code>). Together these give one character whose first $m$ powers control all the Selmer lengths and critical values at once (<code>exists_mFoldTwist_hasDivisibleSelmerLengthLe</code>). The twists are chosen independently prime by prime. Their errors, weighted by $\log\ell$, add up to at most $x^{999} \le x_1$. ∎</p>
+<h2>13.6 Input C4: completing the family</h2>
+<p><em>Sketch of Input C4</em> (<code>exists_span_isAuxiliaryForm_eq_top</code>). A real translate of deeper grid-level forms detects every form of principal level. At each real place a steepness estimate gives a point where the pairing of the two real matrix coefficients is bounded below. Finite cardinality bounds then let the restriction theorem use all these points at once (<code>exists_eq_zero_of_orthogonal_gridLevelForms</code>). So at most $4d/b^2$ short integral grid forms complete the family to a basis. Their number cancels the quadratic size factor. ∎</p>
+<p><strong>What Adriazola records as still assumed here.</strong></p>
+<ul>
+<li>Attaching Galois representations to the actual Hecke constituents and identifying their local conditions.</li>
+<li>The first-order congruences.</li>
+<li>The normalised period gluing and exchanges.</li>
+<li>The analytic norm formula.</li>
+<li>The spanning, size and denominator of the auxiliary grid forms.</li>
+</ul>
+<p>See §15.</p>
+<h2>§14. The data, and why the chain has length about √x</h2>
+<p><em>Draft.</em></p>
+<p>This section describes the datum that Theorems A–C are applied to, and why a chain of about $\sqrt x$ lifts gives the right saving. The parameters below were checked against <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Data/AdmissibleData.lean">AdmissibleData</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Data/Existence.lean">Existence</a>. The presentation follows Adriazola's <a rel="noopener" href="https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/main/canonical">manuscript</a>, §2 (CC BY 4.0).</p>
+<h2>14.1 Fixed parameters</h2>
+<p>Fix a positive multiple $q_0$ of $18480 = 16\cdot 3\cdot 5\cdot 7\cdot 11$ and a prime $d \equiv q_0/2 - 1 \pmod{q_0}$. Then $d \equiv 7 \pmod 8$ and $d &gt; 64$. Put $K = \mathbb{Q}(\sqrt{-d})$. Every Dirichlet modulus divides some admissible $q_0$, and §4 chooses $d$ after the putative zero $\rho$ (Lemma 4.7).</p>
+<h2>14.2 The datum at length $x$</h2>
+<p>Given an integer $x$:</p>
+<ul>
+<li><strong>Scales.</strong> $x_1$ and $b$ are integers with $(\log b)^{100} \le x$, $x^{10^6} \le x_1$ and $x_1^{10^6} \le b$; put $a = xb$.</li>
+<li><strong>Lengths.</strong> $m$ is the least power of $2$ with $m \ge \sqrt x$ (<code>isLeast_m</code>), and the rank $r$ is the least power of $3$ with $r \ge x^5$. The source rank is $k = r + 1 - m$.</li>
+<li><strong>Field.</strong> $s$ is about $22\log_2 m$, $l_0$ is the least power of $3$ above $27s$, $q_1 = 3q_0 l_0 2^{s}$, and $E = K(\zeta_{q_1})$. Its infinite places form a group $\Phi \cong (\mathbb{Z}/q_1)^\times$ with $f$ elements.</li>
+<li><strong>Places.</strong> $\Phi_a$ is the fibre over $1 \bmod q_0$. $\Phi_b$ is a <em>sparse</em> subset of the fibre over $-1$: no three of its places are related by $\pm\ell^i$ and $\pm\ell^j$ for small primes $\ell$ (<code>IsSparse</code>). The weight is $\kappa = b$ on $\Phi_b$ and $a/x_1$ elsewhere.</li>
+<li><strong>Primes.</strong> Two level primes $p_0 \ne p_1$ lie in $[b^{10}, b^{11}]$ (<code>levelPrime_mem</code>), with $M = p_0 p_1$ a norm from $K$. An auxiliary prime $N$, a norm from $E$, has $\log N$ in a window of width $\sqrt{\log b}$ above $\log N_- = m\log\bar\kappa + (m-1)\log(M\,\mathrm{rd}_E/2\pi) - \frac{15}{2}\log b$.</li>
+</ul>
+<p>The data exist for every large $x$ (<code>eventually_exists_data</code>). The proof needs primes in progressions to find $p_0$, $p_1$ and $N$.</p>
+<h2>14.3 Why $m \approx \sqrt x$</h2>
+<p>Lemma 5.1 writes the total remainder as $a\,|\Phi_b|\,R_{q_0}(x)$ plus terms at $x_1$. Theorem 5.2 bounds $m\,\mathrm{rem}$ by $fa\log^5 b$. Dividing gives, as in Vergo's account of <code>primeRemainder_le</code>,
+$$R_{q_0}(x) \le \varphi(q_0)\,\frac{\log^6 b}{m} + |R_{q_0}(x_1)| + \log b\,|R_1(x_1)|.$$
+The last two terms are tiny by the prime number theorem with error $(\log y)^{-B}$ at $x_1$. The first is the saving. With $m \ge \sqrt x$ and $\log b \le x^{\varepsilon}$, it is $x^{-1/2+\varepsilon}$, which is what §4 needs for the half-plane $\mathrm{Re}\,s &gt; 1/2$.</p>
+<p>Why the chain is not longer is a separate question. The formal proof only needs $m \ge \sqrt x$, and the scales are chosen with $r \approx x^5$ far above $m$. Alpöge's note credits Claude with the idea of a chain of length about $\sqrt x$. A written explanation of why this length is the natural limit is item 6 of the roadmap and is not attempted here.</p>
+<p><strong>Status.</strong> The parameters in §14.1–14.2 were checked against the Lean source. The bound in §14.3 is Vergo's summary of <code>primeRemainder_le</code>, consistent with Lemma 5.1 and Theorem 5.2.</p>
+<h2>§15. What remains assumed</h2>
+<p><em>Draft.</em></p>
+<p>This section lists what a reader of the written proofs, in this paper or in any other account, must still take on trust. Each item has been machine-checked in Lean. "Assumed" means that the step has not yet been written as conventional mathematics that a referee could check.</p>
+<p>The list combines §11–§13 above with Adriazola's register of construction hypotheses (<a rel="noopener" href="https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/main/canonical">manuscript</a>, Appendix E, CC BY 4.0). Adriazola's register has, after his own reductions, seventeen hypothesis groups to verify on the selected datum.</p>
+<h2>15.1 Written and checked against Lean here</h2>
+<ul>
+<li>The analytic reduction: from the one-sided bound to GRH (§4).</li>
+<li>The main inequality from Theorems A, B and C (§5).</li>
+<li>The deduction of each of A, B and C from its named inputs (§7–§9).</li>
+<li>The data and their parameters (§14.1–14.2).</li>
+</ul>
+<h2>15.2 Sketched, not yet written in full</h2>
+<p><strong>Theorem A.</strong></p>
+<ul>
+<li>The local Taylor bound (§10, Facts 10.1–10.5). Adriazola derives it at split, inert and ramified primes from stated CM identities. The period normalisation and the realisation by integral test forms still enter separately.</li>
+<li>The vacuum and period identities, and their growth and expansion bounds (§11.1).</li>
+<li>The integral branching data (Lemma 11.3).</li>
+<li>The transfer, edge and paired-lift inputs at marked places and at the level prime (§11.4).</li>
+</ul>
+<p><strong>Theorem B.</strong></p>
+<ul>
+<li>The filling: the one-term multiplicity, the local Bessel kernel bounds and compatible measures (§12.2).</li>
+<li>The same-link and different-link pair estimates, and the Siegel and sieve estimates for the open cell (§12.3).</li>
+<li>The trace comparison: the global pretrace expansion and the matching of elliptic terms (§12.1). Adriazola proves local vanishing on a coprime factorisation.</li>
+</ul>
+<p><strong>Theorem C.</strong></p>
+<ul>
+<li>Attaching Galois representations to the Hecke constituents of the theta lifts, identifying their local conditions, and the first-order congruences (§13.4, Adriazola's group R).</li>
+<li>The normalised period gluing and the exchanges (§13.2–13.3, group G).</li>
+<li>The flat value formula and the sharp witnesses (§13.3, group F).</li>
+<li>The analytic norm formula and the triangular exchanges (§13.1, group K).</li>
+<li>The auxiliary forms (§13.6, group Aux).</li>
+</ul>
+<p><strong>Shared.</strong></p>
+<ul>
+<li>The short-basis argument is used at two levels with different box counts (A4 and C4).</li>
+<li>The trace comparison is needed for dimensions (B) and for determinants (C).</li>
+<li>A lower bound on the valuation of a jet (A) does not give a coefficient of small valuation (C). The extra witness is Fact 10.6.</li>
+</ul>
+<h2>15.3 Background from <code>Lib</code></h2>
+<p>About 285,000 lines record results classed as known in the literature, often in a weaker form that suffices. Examples: class field theory, Galois representations attached to eigenforms (matched with Hecke polynomials at most Frobenius elements only), $p$-adic Hodge theory and Kisin modules, the Siegel–Weil and Rallis inner product formulas, a simple trace formula, a Chowla–Selberg formula, and primes in progressions. A readable proof can cite these, but each citation must be matched to the exact form used. Adriazola's <a rel="noopener" href="https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/main/literature">literature folder</a> records which have been checked against the primary source.</p>
+<h2>15.4 What "finished" would mean</h2>
+<p>A complete human-readable proof would replace every item in §15.2 with a written proof and every item in §15.3 with an exact citation. As of 1 December 2026, no account has done this (see §18). The sketches in §11–§13 show what each step is and why it holds. They are the plan of the proof, not yet the proof.</p>
+<h2>§16. The shorter proof: an index of its main statements</h2>
 <p><em>Checked against the Lean.</em></p>
 <p>The main statements of the shorter proof (<a rel="noopener" href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a>, Apache-2.0, commit <code>72fead1</code>), in proof order. Each entry links to its file and to the section of this paper that uses it. The italic note says how far it was read here: <em>statement read</em> means the statement was compared with how this paper states it; <em>statement and proof read</em> means the Lean proof was followed as well.</p>
 <h2>The theorems</h2>
@@ -541,7 +758,7 @@ By Lemma 9.3 the third term is at most $db$. Since $b \le fa\log^4 b$, both term
 <p><code>New.Data.exists_span_isAuxiliaryForm_eq_top</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a>): auxiliary forms span the target (Input C4). §9. <em>reduction read; its input not.</em></p>
 </li>
 <li>
-<p><code>New.exists_negLogTheta_frobenius_congruence</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/FrobeniusCongruence.lean">FrobeniusCongruence</a>): the Frobenius congruence for $-\log	heta$ (Fact 10.1). §10. <em>module note read.</em></p>
+<p><code>New.exists_negLogTheta_frobenius_congruence</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/FrobeniusCongruence.lean">FrobeniusCongruence</a>): the Frobenius congruence for $-\log\theta$ (Fact 10.1). §10. <em>module note read.</em></p>
 </li>
 <li><code>CMLattice.exists_exponent_tsum</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/Exponent.lean">Exponent</a>): the exponent on one curve (Fact 10.2). §10. <em>module note read.</em></li>
 <li><code>New.exists_hasNormalForm</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/ThetaProducts.lean">ThetaProducts</a>): the normal form of theta products (Facts 10.3–10.4). §10. <em>module note read.</em></li>
@@ -549,18 +766,18 @@ By Lemma 9.3 the third term is at most $db$. Since $b \le fa\log^4 b$, both term
 <li><code>New.Data.exists_rpow_neg_localPrimeSumTotal_le_norm_coeff</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/Sharpness/BoundAttained.lean">BoundAttained</a>): sharpness (Fact 10.6). §10. <em>module note read.</em></li>
 </ul>
 <p>Not yet indexed: the proofs of the inputs of §7–§9 (the seesaw identity, the size and divisibility of the chain, the second moment, the regular family of twists, single lifts and Hecke $L$-values) and the background files in <code>Lib</code>. The repository's own <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/INDEX.md">INDEX.md</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md">GUIDE.md</a> list every file.</p>
-<h2>§12. Sections still to be written</h2>
+<h2>§17. Sections still to be written</h2>
 <p><em>Outline only.</em></p>
-<p>The end goal is a complete human-readable proof of the generalized Riemann Hypothesis for Dirichlet $L$-functions. To be plain about where things stand: neither this paper nor any other account listed in the next section is yet such a proof. The analytic reduction (§4), the main inequality (§5) and the deduction of Theorems A, B and C from named inputs (§7–§9) are written out and checked against Lean. The inputs are not.</p>
+<p>The end goal is a complete human-readable proof of the generalized Riemann Hypothesis for Dirichlet $L$-functions. To be plain about where things stand: neither this paper nor any other account listed in the next section is yet such a proof. The analytic reduction (§4), the main inequality (§5) and the deduction of Theorems A, B and C from named inputs (§7–§9) are written out and checked against Lean. Sketches of every input, synthesised from the accounts in the next section, are in §10–§14. §15 lists what is still assumed. The inputs are not yet proved in full.</p>
 <h2>The ledger</h2>
 <p>Here is what remains, measured in lines of the readable Lean edition at commit <code>72fead1</code>. Each entry names the folder, the inputs it proves, and its largest parts.</p>
 <ul>
-<li><code>New/UpperBound</code>, 35,000 lines, Inputs A1–A4 (§7): seesaw identity 9,000; elementary divisors 8,300; objects 7,900; divisibility 6,000; size 2,200; kernels 1,800.</li>
-<li><code>New/Derivatives</code>, 12,000 lines, the divisibility behind Input A3. Summarised in §10, not yet read.</li>
-<li><code>New/Spanning</code>, 59,000 lines, Inputs B1–B2 (§8): frames 15,900; unfolding 14,800; remaining terms 14,100; Bessel functions 6,500; main term 5,800. The second-moment lemma itself is written in §8.</li>
-<li><code>New/Determinant</code>, 21,700 lines, Inputs C3–C5 (§9): exchange identity 8,800; auxiliary forms 7,800; chain 3,400; norms 1,300. The twist step is written in §9.</li>
-<li><code>New/OneLift</code>, 17,300 lines, Input C2: comparison operator 8,700; Hecke values 4,500; false lifts 2,700.</li>
-<li><code>New/Congruences</code>, 34,800 lines, Input C1: first order 10,800; lifting 9,100; Selmer 8,400; Galois representations 3,400; local loss 2,500.</li>
+<li><code>New/UpperBound</code>, 35,000 lines, Inputs A1–A4 (§7, sketched in §11): seesaw identity 9,000; elementary divisors 8,300; objects 7,900; divisibility 6,000; size 2,200; kernels 1,800.</li>
+<li><code>New/Derivatives</code>, 12,000 lines, the divisibility behind Input A3. Summarised in §10; sketched in §11.</li>
+<li><code>New/Spanning</code>, 59,000 lines, Inputs B1–B2 (§8, sketched in §12): frames 15,900; unfolding 14,800; remaining terms 14,100; Bessel functions 6,500; main term 5,800. The second-moment lemma itself is written in §8.</li>
+<li><code>New/Determinant</code>, 21,700 lines, Inputs C3–C5 (§9, sketched in §13): exchange identity 8,800; auxiliary forms 7,800; chain 3,400; norms 1,300. The twist step is written in §9.</li>
+<li><code>New/OneLift</code>, 17,300 lines, Input C2 (sketched in §13.3): comparison operator 8,700; Hecke values 4,500; false lifts 2,700.</li>
+<li><code>New/Congruences</code>, 34,800 lines, Input C1 (sketched in §13.4–13.5): first order 10,800; lifting 9,100; Selmer 8,400; Galois representations 3,400; local loss 2,500.</li>
 <li><code>New/Appendix</code>, 5,000 lines: discrete series.</li>
 <li><code>New/Reduction</code>, 6,200 lines: written in §4–§9, except the choice of the data.</li>
 <li><code>Lib</code>, 285,000 lines: background results. Each should be matched with a published theorem in the form used, or proved.</li>
@@ -576,16 +793,16 @@ By Lemma 9.3 the third term is at most $db$. Since $b \le fa\log^4 b$, both term
 <li>The <code>Lib</code> background.</li>
 </ol>
 <p>The accounts in the next section already cover parts of this. In particular, Eric Vergo's blueprint gives an informal proof beside each of its entries, and Jimmie Adriazola's GRH manuscript follows the same readable Lean edition. Before a part is written here, it should be compared with those. To help, <a rel="noopener" href="https://riemannstatementaday.github.io/#send">send a reading</a>.</p>
-<h2>§13. Other accounts</h2>
+<h2>§18. Other accounts</h2>
 <p><em>Draft.</em></p>
 <p>Several people are writing human-readable accounts of the two Lean proofs. They are independent of this page and of one another. As of 1 December 2026 none of them claims to be a complete proof independent of Lean. The <a rel="noopener" href="https://en.wikipedia.org/wiki/Alp%C3%B6ge's_proof_of_the_Riemann_hypothesis">Wikipedia article</a> says the same, and each account below states its own gaps. Sizes and dates are as each source gave them when checked on 1 December 2026.</p>
 <h2>Of the shorter proof (GRH, the route followed here)</h2>
 <ul>
-<li><strong>Eric Vergo, <a rel="noopener" href="https://eric-vergo.github.io/grh-lean/">GRH blueprint</a></strong> (<a rel="noopener" href="https://github.com/eric-vergo/grh-lean">repository</a>, Apache-2.0, written with OpenAI Codex as the page says). Seven chapters on the readable edition of <a rel="noopener" href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a>. Three of them are named for Theorems A, B and C. Each of its 95 entries has a statement and an informal proof beside its Lean declaration, and a reference audit records how citations were checked. It is the most systematic informal companion to the Lean source found here. How far its informal proofs reach into the deep inputs (§7–§9) has not been assessed here.</li>
+<li><strong>Eric Vergo, <a rel="noopener" href="https://eric-vergo.github.io/grh-lean/">GRH blueprint</a></strong> (<a rel="noopener" href="https://github.com/eric-vergo/grh-lean">repository</a>, Apache-2.0, written with OpenAI Codex as the page says). Seven chapters on the readable edition of <a rel="noopener" href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a>. Three of them are named for Theorems A, B and C. Each of its 95 entries has a statement and an informal proof beside its Lean declaration, and a reference audit records how citations were checked. It is the most systematic informal companion to the Lean source found here. Its sketches are the main source of §11–§13 here.</li>
 <li><strong>Jimmie Adriazola</strong>, <em>The Alpöge–Claude Argument for the Riemann Hypothesis</em> (117 pages, 26 November 2026, <code>canonical/</code> in <a rel="noopener" href="https://github.com/jimjamzola/RH-Alpoge-Reconstruction">jimjamzola/RH-Alpoge-Reconstruction</a>, CC BY 4.0). It follows the same readable Lean edition, is open for community review, and describes itself as conditional.</li>
 <li><strong>Michael Rubinstein</strong> (Waterloo), <a rel="noopener" href="https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf">An outline of the shortened proof</a> (45 pages, version of 27 November 2026, <a rel="noopener" href="https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/">project page</a>). A study guide in fifteen steps, in the language of classical analytic number theory. It proves the analytic reduction and the deduction from Theorems A, B and C, and outlines those three. It is a work in progress, written with AI tools.</li>
 <li><strong><a rel="noopener" href="https://nasqret.github.io/riemann-rev/">riemann-rev</a></strong>. A reading of the condensed proof: a long handout, a reading edition, browsable notes with Lean source, and a catalogue of background results. It says plainly that no mathematician has refereed it.</li>
-<li><strong><a rel="noopener" href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a></strong>, the shorter Lean proof itself. Its <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md">reading guide</a> and the note at the head of every file are the basis of §6–§10 here. It has passed machine checks only.</li>
+<li><strong><a rel="noopener" href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a></strong>, the shorter Lean proof itself. Its <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md">reading guide</a> and the note at the head of every file are the basis of §6–§15 here. It has passed machine checks only.</li>
 </ul>
 <h2>Of the original proof</h2>
 <ul>
