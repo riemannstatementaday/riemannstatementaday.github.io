@@ -2,7 +2,7 @@
 
 > Riemann Statement a Day is a community reading log for the reading blueprint of Levent Alpöge's Lean proof of the Riemann Hypothesis. Each statement of the blueprint is read against the Lean source and the result is logged: it checks out, a mismatch or gap, or an honest wall. Checked statements are assembled into a human-readable paper that grows as the reading goes. Since 25 November 2026 the paper follows the much shorter Lean proof of Luke Sernau and colleagues (lsernau/grh-lean, about 300,000 lines), and it lists the other human-readable accounts in progress. A verdict here says whether the blueprint's account matches the Lean source; the proof itself is checked by the Lean kernel. The site is run by volunteers and is not affiliated with Alpöge, Anthropic, or the Lean and Mathlib maintainers.
 
-Status as of 2026-12-01: 21 readings logged; 18 statements checked, 0 confirmed, 2 with open concerns, 1 where a reader got stuck, out of 416. The paper has 8 sections.
+Status as of 2026-12-01: 21 readings logged; 18 statements checked, 0 confirmed, 2 with open concerns, 1 where a reader got stuck, out of 416. The paper has 9 sections.
 
 ## When this site is useful to someone
 
@@ -197,7 +197,7 @@ This is `New.LFunction_ne_zero_of_primeRemainder_le` ([Criterion](https://github
 
 *How the proof goes.* Fix $\rho$. First choose a prime $d$ in the class for which none of the twisted $L$-functions $L(s, \psi\chi_d)$ vanishes in the box $\mathrm{Re}\,s \ge \beta$, $|\mathrm{Im}\,s| \le |\mathrm{Im}\,\rho|$; most $d$ qualify, by a zero-density estimate for quadratic twists. In that box the transform $\int_0^\infty R(e^v)\,e^{(1-s)v}\,dv$ continues meromorphically, and its residue at $s$ is $n(s) / (\varphi(q_0)\,s(1-s))$, where $n(s) \ge 0$ counts the zeros at $s$ of all the $L(s, \psi)$, $\psi$ modulo $q_0$, with multiplicity. The one-sided bound and Landau's lemma on transforms of functions bounded on one side then force $n(\rho) = 0$.
 
-The box is what removes the circularity: the twists could only hide a zero of some $L(s, \psi)$ by having zeros near it themselves, and $d$ was chosen so that they have none there.
+The full proof is below. The box is what removes the circularity: the twists could only hide a zero of some $L(s, \psi)$ by having zeros near it themselves, and $d$ was chosen so that they have none there.
 
 ## The bound, and the theorem
 
@@ -211,17 +211,70 @@ This is `New.eventually_primeRemainder_le_rpow` ([OneSidedBound](https://github.
 
 This is `New.grh`, and with §2 it gives the Riemann Hypothesis: `riemannHypothesis` in [Main.lean](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Main.lean) is `New.zeta_zeros_on_line New.grh`.
 
+## Proof of Theorem 4.1
+
+Everything in this subsection was read against [PrimeError](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/PrimeError.lean), [Criterion](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/Criterion.lean) and [Landau](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Analytic/Landau.lean), except where it says otherwise.
+
+*Notation.* For a Dirichlet character $\chi$ let $E_\chi(s)$ be $L(s, \chi)$, multiplied by $s - 1$ when $\chi$ is principal; $E_\chi$ is entire (`entireL`). Write $\mathrm{ord}_s E_\chi \ge 0$ for its order of vanishing at $s$, and $\varphi = \varphi(q_0)$. Each $\psi$ modulo $q_0$ has the twist $\psi\chi_d$, a character modulo $q_0 d$. Since $d \nmid q_0$ and $\chi_d$ is not trivial, no twist is principal.
+
+> **Lemma 4.4 (the Dirichlet series).** Let $d$ be an odd prime not dividing $q_0$. For $\mathrm{Re}\,s > 1$,
+
+$$\sum_{n \ge 1} \frac{\lambda(n)}{n^s} = \frac{s}{\varphi\,(s-1)} + G(s), \qquad G(s) = \frac{1}{\varphi}\Big(\sum_{\psi \bmod q_0}\Big(\frac{E'_{\psi\chi_d}}{E_{\psi\chi_d}}(s) - \frac{E'_{\psi}}{E_{\psi}}(s)\Big) - 1\Big).$$
+
+*Proof.* By orthogonality, $\sum_\psi \psi(n)$ is $\varphi$ if $n \equiv 1 \pmod{q_0}$ and $0$ otherwise, so $\lambda(n) = \frac{1}{\varphi}\sum_\psi \big(\psi(n) - \psi\chi_d(n)\big)\Lambda(n)$. For any character, $\sum_n \chi(n)\Lambda(n)n^{-s} = -\frac{L'}{L}(s, \chi)$, and this is $-\frac{E'_\chi}{E_\chi}(s)$, plus $\frac{1}{s-1}$ when $\chi$ is principal. Only $\psi = 1$ is principal, so the series is $\frac{1}{\varphi}\big(\frac{1}{s-1} + \sum_\psi (\frac{E'_{\psi\chi_d}}{E_{\psi\chi_d}} - \frac{E'_\psi}{E_\psi})\big)$. Finally $\frac{1}{s-1} = \frac{s}{s-1} - 1$. ∎ (`LSeries_lambdaKResidueClass_eq_add_logDerivMean`)
+
+> **Lemma 4.5 (the transform).** Let $c = \mathrm{Re}\,G(1)$. For $\mathrm{Re}\,s > 2$,
+
+$$\int_0^\infty R(e^v)\,e^{(1-s)v}\,dv \;=\; \int_1^\infty R(y)\,y^{-s}\,dy \;=\; \frac{1}{s-1}\Big(\frac{G(s)}{s} - c\Big).$$
+
+*Proof.* Write $R(y) = A(y) - B(y) - \frac{\log y}{\varphi} - c$ with $A(y) = \sum_{n \le y} \lambda(n)/n$ and $B(y) = \frac{1}{y}\sum_{n \le y}\lambda(n)$, and let $F(s) = \sum \lambda(n) n^{-s}$. Partial summation gives $\int_1^\infty A(y)y^{-s}\,dy = \frac{F(s)}{s-1}$ and $\int_1^\infty B(y)y^{-s}\,dy = \frac{F(s)}{s}$. Also $\int_1^\infty y^{-s}\log y\,dy = \frac{1}{(s-1)^2}$ and $\int_1^\infty y^{-s}\,dy = \frac{1}{s-1}$. So the transform is $\frac{F(s)}{s(s-1)} - \frac{1}{\varphi(s-1)^2} - \frac{c}{s-1}$. By Lemma 4.4, $\frac{F(s)}{s(s-1)} = \frac{1}{\varphi(s-1)^2} + \frac{G(s)}{s(s-1)}$. The term $\log y/\varphi$ in $R$ is there to cancel the double pole. ∎ (`integral_primeRemainder`)
+
+The right-hand side is meromorphic on $\mathbb{C}$, so it continues the transform. Its poles in $\mathrm{Re}\,s > 0$ are as follows.
+
+- *There is no pole at $s = 1$.* No $E_\chi$ vanishes in $\mathrm{Re}\,s \ge 1$, so $G$ is analytic there. For real $s > 2$ the transform is real, hence so is $G(s)/s - c$, and by analytic continuation $G(1)$ is real. So $G(1) = c$ and the numerator vanishes at $1$. (`ofReal_re_logDerivMean_one`)
+- *At $\rho \ne 1$ there is at most a simple pole.* $E'/E$ has a simple pole at each zero, with residue the order. So $G$ has residue $\frac{1}{\varphi}\sum_\psi(\mathrm{ord}_\rho E_{\psi\chi_d} - \mathrm{ord}_\rho E_\psi)$ at $\rho$, and the transform has residue
+$$r(\rho) = \frac{n(\rho) - n_d(\rho)}{\varphi\,\rho\,(1-\rho)}, \qquad n(\rho) = \sum_{\psi}\mathrm{ord}_\rho E_\psi, \quad n_d(\rho) = \sum_\psi \mathrm{ord}_\rho E_{\psi\chi_d}.$$
+(`isPolar_primeRemainder`)
+
+The zeros of the $L(s, \psi)$ give residues of one sign and the zeros of the twists the other. Since $0 \le \lambda(n) \le 2\Lambda(n)$, there is also the crude bound $|R(e^v)| \le (|c| + 5)e^v$ for $v \ge 0$.
+
+> **Lemma 4.6 (Landau).** Let $E$ be measurable with $|E(v)| \le Ce^v$ for $v \ge 0$. Suppose that $\Phi(s) = \int_0^\infty E(v)e^{(1-s)v}\,dv$ continues meromorphically to $\mathbb{C}$, with at most simple poles in $\mathrm{Re}\,s > 0$, of residue $r(s)$. Let $\beta > 0$. If $E(v) \le e^{(\beta - 1)v}$ for all large $v$ and $\mathrm{Re}\,r(x) \ge 0$ for every real $x > \beta$, then $r(\rho) = 0$ whenever $\mathrm{Re}\,\rho > \beta$.
+
+*Proof.* Since $e^{(\beta-1)v} - E(v) \ge 0$ for large $v$, there are a constant $K$ and a positive measure $\mu$ such that $\Psi(s) = \frac{K}{s - \beta} - \Phi(s)$ equals the Laplace transform $\int e^{-s|v|}\,d\mu(v)$ for $\mathrm{Re}\,s$ large. Let $a$ be the larger of $\beta$ and the abscissa of convergence of this transform.
+
+Suppose $a > \beta$. Near $a$, $\Psi$ has at most a simple pole, of residue $-r(a)$, whose real part is $\le 0$. For real $s$ decreasing to $a$, the transform of a positive measure is positive and increasing. A pole with residue of real part $\le 0$ cannot produce that, so the residue is $0$ and $\Psi$ is analytic at $a$. Landau's theorem says that the Laplace transform of a positive measure is not analytic at the real point of its abscissa of convergence. That is a contradiction.
+
+Hence $a = \beta$. The transform converges and is analytic in $\mathrm{Re}\,s > \beta$, and agrees with $\Psi$ there, so $\Psi$ has no pole there and $r(\rho) = 0$. ∎ (`IsPolar.landau`, with Landau's theorem as `exists_Ioi_subset_integrableExpSet_of_analyticAt`; compare Montgomery–Vaughan, *Multiplicative Number Theory I*, Lemma 15.1.)
+
+> **Lemma 4.7 (choice of $d$).** Let $8 \mid q_0$, let $d_0 \equiv 7 \pmod 8$ be prime to $q_0$, and let $\beta > 1/2$ and $H \ge 0$. Then there is a prime $d \equiv d_0 \pmod{q_0}$ such that no $L(s, \psi\chi_d)$, $\psi$ modulo $q_0$, vanishes in the box $\mathrm{Re}\,s \ge \beta$, $|\mathrm{Im}\,s| \le H$.
+
+This is `exists_entireL_quadTwist_ne_zero` ([QuadraticTwist](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Analytic/QuadraticTwist.lean)). The last step of its proof was read; the zero-density estimate it uses was not. Call a prime $d$ of the class *bad* if some twist has a zero in the box, and write $\beta = 1/2 + 9\delta$. The estimate (`zero_density_quadTwist`) says that at most $O(X^{1 - \delta/2})$ bad primes are $\le X$. If every prime of the class were bad, partial summation would make $\sum \log p/p$ over the primes $p \equiv d_0 \pmod{q_0}$ converge. By Dirichlet's theorem that sum diverges, so some prime of the class is good.
+
+The estimate itself, from its module note: a zero in the box forces an integral of the theta series of the twisted character to be large, by a three-lines argument against a mollifier. The mean of these integrals over $d$ is small: expand the square and apply the Pólya–Vinogradov inequality and quadratic reciprocity, $(n/d) = (-d/n^\circ)$ with $n^\circ$ the odd part of $n$, which is where $d \equiv 7 \pmod 8$ enters. Compare Jutila (1975) and Heath-Brown (1995) on mean values of real character sums.
+
+*Proof of Theorem 4.1.* Fix $\psi$ modulo $q_0$, and $\rho \ne 1$ with $\mathrm{Re}\,\rho > \beta$.
+
+1. By Lemma 4.7 with $H = |\mathrm{Im}\,\rho|$, choose a prime $d \equiv d_0 \pmod{q_0}$ whose twists have no zero in the box $\mathrm{Re}\,s \ge \beta$, $|\mathrm{Im}\,s| \le |\mathrm{Im}\,\rho|$. As $8 \mid q_0$, $d \equiv 7 \pmod 8$, and $d$ is prime to $q_0$.
+2. In the box $n_d = 0$, so there $r(s) = n(s)/(\varphi\,s(1-s))$.
+3. Apply Lemma 4.6 to $E(v) = R(e^v)$. Its bound $E(v) \le e^{(\beta-1)v}$ is the assumption $R(x) \le x^{\beta - 1}$, with $x = e^v$. For the sign condition, let $x > \beta$ be real: if $x < 1$, then $x(1-x) > 0$ and $n(x) \ge 0$, so $r(x) \ge 0$; if $x \ge 1$, no $E_\psi$ vanishes at $x$, so $n(x) = 0$.
+4. So $r(\rho) = 0$. Since $\rho \ne 0, 1$, this gives $n(\rho) = 0$: no $E_\psi$ vanishes at $\rho$.
+5. As $\rho \ne 1$, $E_\psi(\rho)$ is $L(\rho, \psi)$ or $(\rho - 1)L(\rho, \psi)$, so $L(\rho, \psi) \ne 0$. ∎
+
+Only the sign of the residues at *real* points $x > \beta$ is used. A real zero of a twist would make $r(x)$ negative there, and Lemma 4.7 is what excludes it, together with the complex zeros near $\rho$.
+
 ## What this section does not prove
 
-- *The zero-density estimate* for quadratic twists used to choose $d$ (`exists_entireL_quadTwist_ne_zero`, from a Pólya–Vinogradov count in `Lib/Analytic/QuadraticTwist`). It is classical in kind; a written proof is still wanted here.
-- *Theorem 4.2.* Everything that is new in the proof lies there.
+- *The zero-density estimate* behind Lemma 4.7 (`zero_density_quadTwist`) is only sketched above. It is classical in kind, but a written proof is still wanted.
+- *Landau's theorem* on Laplace transforms of positive measures is quoted. It is proved in Lean.
+- *The prime number theorem* in the progression, used in §5 at the point $x_1$, is quoted.
+- *Theorem 4.2.* Everything that is new in the proof lies there; see §5 and §6.
 
 
 ## §5. The shorter proof, II: size against divisibility
 
 *Draft.*
 
-This section explains why Theorem 4.2 should be true, and how it is reduced to one inequality. It follows the module note of [MainInequality](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/MainInequality.lean), the [reading guide](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md) and [Rubinstein's outline](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf), Steps 5–10. It describes the shape of the argument; the theorems it combines are stated in §6.
+This section explains why Theorem 4.2 should be true, and how it is reduced to one inequality. It follows the module note of [MainInequality](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/MainInequality.lean), the [reading guide](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md) and [Rubinstein's outline](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf), Steps 5–10. The first part describes the design of the argument. The part marked *checked* proves Theorem 4.2 from the three theorems stated in §6, as the Lean proof does.
 
 ## Chebyshev's principle
 
@@ -239,30 +292,84 @@ A single algebraic number does not carry enough divisibility. The proof uses man
 
 The vectors are theta lifts. Start with forms on a definite unitary group over the cyclotomic field $E = K(\zeta)$ of large degree, push them by Poincaré series into target forms on an indefinite unitary group, and lift along a chain of $m$ theta lifts to a definite group. Each lift differentiates, so each brings the inert-prime divisibility once more.
 
-## The main inequality
+## The prime sums at the places of $E$ *(checked)*
 
-Write $\dim$ for the dimension of the target space, $h$ for the *main amount* (a very large quantity, $m k$ times the cost of one direction of differentiation) and $\mathrm{rem}$ for the *total remainder*, the prime sums at the relevant places less their expected value. Theorems A and B (§6) give a family of $n \le \dim$ target forms with $n \ge \dim/2$, a bound $V$ for the logarithm of the squared covolume of their lifts and a bound $\delta$ for their index. Theorem C gives the lower bound. Up to errors,
-$$h \;\le\; \frac{V + 2\delta}{\dim} \;\le\; h - \frac{n}{\dim}\, m\, \mathrm{rem}.$$
-The main amount $h$ cancels without ever being evaluated, and what is left is an upper bound for $\mathrm{rem}$. This is `star_inequality`. Its module note lists what cancels against what:
+The construction takes place over a CM field $E = K(\zeta_{q_1})$, where $q_1$ is a multiple of $q_0$ that grows with $x$. Its $f$ infinite places form a group $\Phi$ under the Galois action, written $\tau \mapsto n\tau$, and each place has a class modulo $q_0$. Let $\Phi_a$ be the places of class $1$, of which there are $f/\varphi(q_0)$, and let $\Phi_b$ be a chosen set of places of class $-1$.
+
+The scales are integers $x$, $x_1$, $b$ with $(\log b)^{100} \le x$, $x^{10^6} \le x_1$ and $x_1^{10^6} \le b$; put $a = xb$. Each place carries a weight: $\kappa(\tau) = b = a/x$ on $\Phi_b$, and $a/x_1$ elsewhere. With $\Lambda_K(n) = \Lambda(n)(1 - \chi_d(n))$, the prime sum at $\tau$ is
+$$s_{\mathrm{fin}}(y, \tau) = \sum_{n \le a}\Lambda_K(n)\,\big(y/n - \kappa(-n\tau)\big)_+ .$$
+It measures the divisibility forced on a derivative of order $y$ at $\tau$.
+
+Its expected value at $y = a$ is $s_{\mathrm{main}} = a\big(\log a - \frac{1}{f}\sum_{\tau \in \Phi}\log\kappa(\tau) + c_1\big)$, where $c_1 = \mathrm{Re}\,G_1(1)$ is the constant of §4 for the modulus $1$. The **total remainder** is $\mathrm{rem} = \sum_{\tau \in \Phi_a}\big(s_{\mathrm{fin}}(a, \tau) - s_{\mathrm{main}}\big)$.
+
+> **Lemma 5.1 (two scales).** With $R_q$ the remainder of §4 for the modulus $q$,
+
+$$\mathrm{rem} = a\,\Big(|\Phi_b|\,\big(R_{q_0}(x) - R_{q_0}(x_1)\big) + |\Phi_a|\,R_1(x_1)\Big).$$
+
+*Proof.* For $\tau \in \Phi_a$, the place $-n\tau$ has class $-n$, so it lies in $\Phi_b$ only if $n \equiv 1 \pmod{q_0}$. Conversely, for such $n$, exactly $|\Phi_b|$ of the $\tau \in \Phi_a$ have $-n\tau \in \Phi_b$.
+
+So in the sum over $\tau \in \Phi_a$, every $n$ appears $|\Phi_a|$ times with weight $a/x_1$. Each $n \equiv 1 \pmod{q_0}$ also gets $|\Phi_b|$ corrections, from weight $a/x_1$ to weight $a/x$.
+
+Each resulting sum has the form $\sum_{n \le A}\lambda(n)(A/n - A/z)_+ = A\big(R_q(z) + \log z/\varphi(q) + c_q\big)$. The main terms $\log z/\varphi(q) + c_q$ add up exactly to $|\Phi_a|\,s_{\mathrm{main}}$. ∎ (`totalRemainder_eq`, [PrimeSums](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/PrimeSums.lean))
+
+So an upper bound for $\mathrm{rem}$ bounds $R_{q_0}(x)$ from above, provided $R_{q_0}$ and $R_1$ are small at the much larger point $x_1$. They are, by the prime number theorem.
+
+## The main inequality *(checked)*
+
+> **Theorem 5.2 (main inequality).** $m\,\mathrm{rem} \le f\,a\log^5 b$.
+
+This is `star_inequality` ([MainInequality](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/MainInequality.lean)). Its proof combines the three theorems of §6 with two elementary inequalities. Notation:
+
+- $h \ge 0$ is the *main amount* (`mainAmount`): $mk$ times the sum over all places $\tau$ of $s_\infty(\kappa(\tau)) - s_{\mathrm{fin}}(\kappa(\tau), \tau)$. Here $s_\infty(j) = \log j! + j\log(M/\Omega)$ is the size charged to a derivative of order $j$, and $k$ is the rank of the source.
+- $\dim$ is the dimension of the target space.
+- $L = f a\log^4 b$ is the loss.
+- $I = 10\log(1 + 2b^2)\,f a\log^3 b$ is the allowance for the index, per dimension.
+
+The proof in six steps:
+
+1. *Theorem B* gives a set $t$ of translates $g$ with $|t|\cdot\dim(\mathrm{source}) \le 5\dim\log(1 + 2b^2)$, such that the images of the source under the maps $g\mathfrak{p}$, $g \in t$, span at least $(1 - 4/b^2)\dim$ dimensions.
+2. *Theorem A(a)* says the source is spanned by integral forms $\varphi$ that are **short**: for every $g$ and every automorphism $\sigma$ of $\mathbb{C}$, the lift $\Theta_1(g\mathfrak{p}\varphi)$ has squared length at most $\exp(h - m\,\mathrm{rem} + L)$ at $\sigma$. This is where $\mathrm{rem}$ enters.
+3. Choose a basis $y_1, \dots, y_n$ of the span of the images of short forms under the $g\mathfrak{p}$, $g \in t$. By 1 and 2, $(1 - 4/b^2)\dim \le n \le \dim$; in particular $n \ge \dim/2$.
+4. *Hadamard's inequality*: a Gram determinant is at most the product of the squared lengths. So the log-covolume of the lifts is at most $n(h - m\,\mathrm{rem} + L)$.
+5. *Theorem A(b)*: the index of the family is at most $|t|\cdot\dim(\mathrm{source})\cdot 2fa\log^3 b \le \dim\cdot I$.
+6. *Theorem C*, the lower bound from the product formula: covolume $+\,2\cdot$index $\ge \dim\,(h - 3L)$.
+
+Steps 4–6 give $\dim(h - 3L) \le n(h - m\,\mathrm{rem} + L) + 2\dim I$. Since $h + L \ge 0$ and $n \le \dim$, we have $n(h + L) \le \dim(h + L)$, and the main amount cancels:
+$$n\,m\,\mathrm{rem} \le \dim\,(4L + 2I).$$
+Dividing by $n \ge \dim/2$ gives $m\,\mathrm{rem} \le 8L + 4I$. That is at most $fa\log^5 b$, because $\log b$ is enormous. ∎
+
+The main amount is never evaluated: only $h \ge 0$ is used (`mainAmount_nonneg`). Its module note lists what else cancels inside Theorems A–C:
 
 - the gains in the size of the chain, against the normalising factor of the Poincaré series;
-- the period constant, against the constant in the expected value of the prime sums;
-- the excess size of each of the $m$ lifts, against $\log N$ for an auxiliary prime level $N$ chosen to absorb it;
-- the main terms $\log x$, $\log x_1$ of the prime sums, against their expected value.
+- the period constant, against $c_1$ in $s_{\mathrm{main}}$;
+- the excess size of each of the $m$ lifts, against $\log N$ for an auxiliary prime level $N$ chosen to absorb it.
 
-The errors per dimension are of order $f a \log^4 b$ for the size, $20\log(1 + 2b^2) \cdot f a \log^3 b$ for the index and $3 f a \log^4 b$ for the covolume, where $f$ is the number of infinite places of $E$, $a = xb$, and $b$ is a scale far above $x$.
+## From the main inequality to Theorem 4.2 *(checked)*
+
+Put Lemma 5.1 into Theorem 5.2 and divide by $a|\Phi_b|$. Since $f = \varphi(q_0)|\Phi_a|$ and $|\Phi_a| \le |\Phi_b|\log b$, this gives `Data.primeRemainder_le` ([OneSidedBound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/OneSidedBound.lean)):
+$$R_{q_0}(x) \le \frac{\varphi(q_0)\log^6 b}{m} + |R_{q_0}(x_1)| + \log b\,|R_1(x_1)|.$$
+
+Now fix $0 < \varepsilon < 1/100$. For each large integer $x$, the data can be chosen with:
+
+- $m$ the least power of $2$ above $\sqrt x$, so $\sqrt x \le m \le 2\sqrt x$;
+- $\log b \le 2x^{\varepsilon}$;
+- $\log x_1 \ge x^{\varepsilon/12}$.
+
+The prime number theorem in the progression, $|R_q(y)| \le (\log y)^{-B}$ for each fixed $B$ (`eventually_abs_primeRemainder_le`), makes $|R_{q_0}(x_1)|$ and $|R_1(x_1)|$ at most $x^{-2}$. The first term is at most $\varphi(q_0)(2x^\varepsilon)^6/\sqrt x$. So
+$$R_{q_0}(x) \le (64\,\varphi(q_0) + 3)\,x^{-1/2 + 6\varepsilon}$$
+for all large integers $x$ (`eventually_primeRemainder_natCast_le`). Since $R(y) - R(\lfloor y \rfloor) \le 26/y$, the bound passes to real $y$, and that is Theorem 4.2.
 
 ## Why the exponent is $1/2$
 
-Each of the $m$ lifts adds the inert-prime divisibility once, a gain linear in $m$. The bounds for the accumulated costs of the chain are quadratic in $m$. Dividing by $m$, the remainder at the point $x$ is at most about $m^{-1}$ times the error unit, which is affordable only for $m$ up to about $\sqrt x$. With $m \asymp \sqrt x$ (in Lean $m$ is a power of $2$ in $[\sqrt x, 2\sqrt x]$), the remainder is at most $x^{-1/2 + \varepsilon}$. So the exponent $1/2$ of the Riemann Hypothesis appears as the square root of the number of lifts one can afford.
+In the formal proof the exponent appears in one place: $R_{q_0}(x) \lesssim \log^6 b/m$, with $m \approx \sqrt x$ lifts and $\log b \le 2x^\varepsilon$. The proof of Theorem 5.2 above does not use the size of $m$ directly. That size enters through the data and Theorems A–C, whose error terms are proved for $m \le 2\sqrt x$.
 
-The remaining prime sums, over classes other than $n \equiv 1$, enter at a much larger cut-off $x_1$, where the classical prime number theorem with error term already bounds them ([PrimeNumberTheorem](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/PrimeNumberTheorem.lean)).
+[Rubinstein's outline](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf) (Step 10) gives the reason $m$ cannot be larger. Each lift adds the inert-prime divisibility once, a gain linear in $m$, while the bounds for the accumulated costs of the chain are quadratic in $m$. So $m \asymp \sqrt x$ is the largest number of lifts the error budget allows. That explanation has not yet been checked here against Theorems A–C.
 
 ## The scales
 
 $q_0$ and $d$ are fixed, $x \to \infty$, and the other parameters are powers or exponentials of $x$: $m \in [\sqrt x, 2\sqrt x]$ lifts, ranks $r \approx x^5$, a number $T \approx x^{11}$ of places at which the derivatives are taken, a much larger cut-off $x_1 = \lfloor \exp(x^{\varepsilon/6}) \rfloor$ and a scale $b$ with $\log b \approx x^\varepsilon$. The full table is in §3 of the [reading guide](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md).
 
-**Status.** This section is a summary of the argument's design, written from the module notes and the outline, and checked against them; the individual claims have not yet been read against the proofs in Lean. Readings of `star_inequality` and of the files of `New/Reduction` are the next step.
+**Status.** The subsections marked *(checked)* were read against the Lean source at commit `72fead1`: `totalRemainder_eq`, `star_inequality`, `Data.primeRemainder_le`, `eventually_primeRemainder_natCast_le` and `eventually_primeRemainder_le_rpow`. They use Theorems A–C (§6) exactly as stated. The other subsections describe the design of the construction from the module notes and Rubinstein's outline, and have not been read against the proofs.
 
 
 ## §6. The shorter proof, III: the three theorems
@@ -290,25 +397,71 @@ The development sorts its background into `Lib` (results classed as known in the
 A human-readable proof will need either a written proof of each of these in the form used, or a precise citation of a published theorem that implies it. Matching each weakened `Lib` statement with the literature is a reading task in its own right.
 
 
-## §7. Sections still to be written
+## §7. The shorter proof: an index of its main statements
+
+*Checked against the Lean.*
+
+The main statements of the shorter proof ([lsernau/grh-lean](https://github.com/lsernau/grh-lean), Apache-2.0, commit `72fead1`), in proof order. Each entry links to its file and to the section of this paper that uses it. The italic note says how far it was read here: *statement read* means the statement was compared with how this paper states it; *statement and proof read* means the Lean proof was followed as well.
+
+## The theorems
+
+- `riemannHypothesis` ([Main](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Main.lean)): the Riemann Hypothesis, in Mathlib's form; it is `New.zeta_zeros_on_line New.grh`. §4. *statement read.*
+- `New.zeta_zeros_on_line` ([Main](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Main.lean)): if no Dirichlet $L$-function vanishes in $\mathrm{Re}\,s > 1/2$, every nontrivial zero of $\zeta$ has real part $1/2$. §2. *statement read.*
+- `New.grh` ([OneSidedBound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/OneSidedBound.lean)): no Dirichlet $L$-function vanishes in $\mathrm{Re}\,s > 1/2$, except at the pole. Theorem 4.3. §4. *statement and proof read.*
+
+## Zeros from a one-sided bound (§4)
+
+- `New.primeRemainder` ([PrimeError](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/PrimeError.lean)): the remainder $R(y)$ of the weighted prime sum. §4. *statement read.*
+- `New.LSeries_lambdaKResidueClass_eq_add_logDerivMean` ([PrimeError](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/PrimeError.lean)): the Dirichlet series of $\lambda$ (Lemma 4.4). §4. *statement and proof read.*
+- `New.integral_primeRemainder` ([PrimeError](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/PrimeError.lean)): the transform of $R$ (Lemma 4.5). §4. *statement and proof read.*
+- `New.ofReal_re_logDerivMean_one` ([PrimeError](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/PrimeError.lean)): $G(1)$ is real, so there is no pole at $1$. §4. *statement and proof read.*
+- `New.isPolar_primeRemainder` ([PrimeError](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/PrimeError.lean)): the poles and residues of the transform. §4. *statement and proof read.*
+- `New.IsPolar.landau` ([Landau](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Analytic/Landau.lean)): Landau's lemma for transforms with simple poles (Lemma 4.6). §4. *statement and proof read.*
+- `New.exists_entireL_quadTwist_ne_zero` ([QuadraticTwist](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Analytic/QuadraticTwist.lean)): a prime $d$ whose twists have no zero in a box (Lemma 4.7). §4. *last step read; the estimate it uses is not.*
+- `New.zero_density_quadTwist` ([QuadraticTwist](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Analytic/QuadraticTwist.lean)): at most $O(X^{1-\delta/2})$ bad primes up to $X$. §4. *statement read.*
+- `New.LFunction_ne_zero_of_primeRemainder_le` ([Criterion](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/Criterion.lean)): the one-sided criterion, Theorem 4.1. §4. *statement and proof read.*
+- `New.eventually_abs_primeRemainder_le` ([PrimeNumberTheorem](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Zeros/PrimeNumberTheorem.lean)): the prime number theorem for $R_q$: $|R_q(y)| \le (\log y)^{-B}$. §5. *statement read.*
+
+## The one-sided bound (§5)
+
+- `New.Data.totalRemainder_eq` ([PrimeSums](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/PrimeSums.lean)): the two-scale identity, Lemma 5.1. §5. *statement and proof read.*
+- `New.Data.mainAmount_nonneg` ([PrimeSums](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/PrimeSums.lean)): the main amount is $\ge 0$. §5. *statement read.*
+- `New.Data.m_sq_mem_Icc` ([Sizes](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Data/Sizes.lean)): $x \le m^2 \le 4x$. §5. *statement read.*
+- `New.star_inequality` ([MainInequality](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/MainInequality.lean)): the main inequality $m\,\mathrm{rem} \le fa\log^5 b$, Theorem 5.2. §5. *statement and proof read.*
+- `New.Data.primeRemainder_le` ([OneSidedBound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/OneSidedBound.lean)): $R_{q_0}(x) \le \varphi(q_0)\log^6 b/m + |R_{q_0}(x_1)| + \log b\,|R_1(x_1)|$. §5. *statement and proof read.*
+- `New.eventually_primeRemainder_natCast_le` ([OneSidedBound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/OneSidedBound.lean)): $R_{q_0}(x) \le (64\varphi(q_0) + 3)x^{-1/2+6\varepsilon}$ at large integers. §5. *statement and proof read.*
+- `New.eventually_primeRemainder_le_rpow` ([OneSidedBound](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/OneSidedBound.lean)): Theorem 4.2, $R(y) \le y^{-1/2+\varepsilon}$. §4, §5. *statement and proof read.*
+
+## The three theorems (§6)
+
+- `New.Data.span_short_integralRamified_eq_top` ([ShortAndEnough](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean)): Theorem A(a): short integral source forms span the source. §5, §6. *statement read.*
+- `New.Data.indexLe_normalizedPoincare` ([ShortAndEnough](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean)): Theorem A(b): the index of a family of translates is at most $|t|\cdot\dim(\mathrm{source})\cdot 2fa\log^3 b$. §5, §6. *statement read.*
+- `New.Data.enough_forms` ([ShortAndEnough](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean)): Theorem B: few translates span almost all of the target. §5, §6. *statement read.*
+- `New.Data.integral_forms_long` ([LongForms](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean)): Theorem C: covolume $+\,2\cdot$index $\ge \dim\,(h - 3fa\log^4 b)$. §5, §6. *statement read.*
+- `New.TwistedLattice.covolumeLe_of_normSqAt_le` ([TwistedLattice](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/TwistedLattice.lean)): Hadamard's inequality for twisted lattices. §5. *statement read.*
+
+
+Not yet indexed: the internals of Theorems A–C (the seesaw identity, the second moment, the twists and Hecke $L$-values) and the background files in `Lib`. The repository's own [INDEX.md](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/INDEX.md) and [GUIDE.md](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md) list every file.
+
+
+## §8. Sections still to be written
 
 *Outline only.*
 
 The end goal is a complete human-readable proof of the generalized Riemann Hypothesis for Dirichlet $L$-functions. Following the shorter proof, what remains, in order:
 
-1. The zero-density estimate for quadratic twists used in Theorem 4.1, written out.
-2. The proof of Theorem 4.1 from Landau's lemma: the transform of the remainder, its poles and residues.
-3. The objects of the construction: the CM field $E$, the places $\Phi_a$ and $\Phi_b$, source and target forms, the chain of lifts, and the scales.
-4. The main inequality, read against `star_inequality`, with its error terms.
-5. Theorem A: the seesaw identity, then size and divisibility of the composite lift.
-6. Theorem B: the second moment and the spanning theorem.
-7. Theorem C: twists for each prime, the exchange identity, Hecke $L$-values and their denominators.
-8. The background results of `Lib`, each matched with a published theorem or proved.
+1. The zero-density estimate for quadratic twists behind Lemma 4.7, written out (now only sketched).
+2. The objects of the construction: the CM field $E$, the places $\Phi_a$ and $\Phi_b$, source and target forms, the chain of lifts, and the scales.
+3. Theorem A: the seesaw identity, then size and divisibility of the composite lift.
+4. Theorem B: the second moment and the spanning theorem.
+5. Theorem C: twists for each prime, the exchange identity, Hecke $L$-values and their denominators.
+6. Why $m$ cannot exceed about $\sqrt x$: the error terms of Theorems A–C as functions of $m$.
+7. The background results of `Lib`, each matched with a published theorem or proved.
 
-The original route of §3 continues to be read statement by statement on the main page. To help with either, [send a reading](https://riemannstatementaday.github.io/#send).
+Done so far: the proof of Theorem 4.1 from Landau's lemma (§4) and the main inequality with its consequences (§5). The original route of §3 continues to be read statement by statement on the main page. To help with either, [send a reading](https://riemannstatementaday.github.io/#send).
 
 
-## §8. Other accounts
+## §9. Other accounts
 
 *Draft.*
 
