@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to read a statement · Riemann Statement a Day</title>
+<meta name="description" content="Seven short steps for reading one statement of the blueprint of Alpöge&#x27;s Lean proof of the Riemann Hypothesis against the Lean source, and what the verdicts mean.">
+<link rel="canonical" href="https://riemannstatementaday.github.io/guide.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233346b8'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='white'%3E%CE%B6%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Riemann Statement a Day">
+<meta property="og:title" content="How to read a statement">
+<meta property="og:description" content="Seven short steps for reading one statement of the blueprint of Alpöge&#x27;s Lean proof of the Riemann Hypothesis against the Lean source, and what the verdicts mean.">
+<meta property="og:url" content="https://riemannstatementaday.github.io/guide.html">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1f;--muted:#5e5e66;--line:#dedcd6;--accent:#3346b8}
+@media (prefers-color-scheme:dark){:root{--bg:#14151a;--fg:#e8e6e1;--muted:#a3a1aa;--line:#2c2d35;--accent:#9aa8ff}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:46rem;margin:0 auto;padding:24px 16px 64px}
+header{font:14px/1.5 system-ui,sans-serif;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:24px}
+header a,main a{color:var(--accent)}
+h1{font-size:1.9rem;line-height:1.2;margin:.2em 0 .6em} h2{font-size:1.3rem;margin-top:2em}
+blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid var(--accent)}
+code{font-size:.88em;word-break:break-word} table{border-collapse:collapse;display:block;overflow-x:auto} td,th{border:1px solid var(--line);padding:4px 8px}
+.katex-display{overflow-x:auto;overflow-y:hidden}
+footer{font:13px/1.5 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:48px;padding-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header><a href="./"><strong>Riemann Statement a Day</strong></a> · <a href="./#send">Send a reading</a> · <a href="paper.html">The Riemann Hypothesis, read from its Lean proof</a> · <a href="readings.html">Reading log</a> · <a href="statements.html">Statement index</a></header>
+<h1>How to read a statement</h1>
+<p>A reading compares one statement of the blueprint with the Lean declarations it links to, and says whether they match. It takes from twenty minutes to an afternoon.</p>
+<ol>
+<li><strong>Pick one statement.</strong> Today's statement is on the <a rel="noopener" href="https://riemannstatementaday.github.io/">front page</a>; every statement is in the <a rel="noopener" href="https://riemannstatementaday.github.io/statements.md">index</a>. One statement per reading.</li>
+<li><strong>Open both sides.</strong> The blueprint's wording (the "Statement in the blueprint" link) and the Lean declarations listed under it, in the <a rel="noopener" href="https://github.com/leanprover-community/riemann-hypothesis">community mirror</a>. Note the commit you read.</li>
+<li><strong>Compare.</strong> Do the hypotheses, the conclusion and the quantities match? Does the Lean assume anything the prose doesn't mention? Is an informal "≍" a precise inequality in the code?</li>
+<li><strong>Say what you found.</strong>
+   - <em>Checks out</em>: the two say the same thing.
+   - <em>Mismatch or gap</em>: say exactly where they part.
+   - <em>Honest wall</em>: say where you got stuck, so the next reader starts there.
+   - <em>Exposition</em>: a plain-language account of the statement, for the paper.</li>
+<li><strong>Name the declarations you read</strong>, and say what you didn't check.</li>
+<li><strong>If an AI helped, name the model and say what it did</strong>, and what you checked yourself. At the least, open the Lean file and confirm the declarations it named exist and say what it claims.</li>
+<li><strong>Send it</strong> from the <a rel="noopener" href="https://riemannstatementaday.github.io/#send">Send a reading page</a>, or open a <a rel="noopener" href="https://github.com/riemannstatementaday/riemannstatementaday.github.io/issues/new?template=reading.yml">reading issue</a> directly. It becomes a public GitHub issue; we re-read the statement and reply there with our verdict (Verified, Partial, Refuted or Unverified), then add it to the <a rel="noopener" href="https://riemannstatementaday.github.io/readings.md">reading log</a>.</li>
+</ol>
+<p>Good readings are short, specific and honest about what they don't cover. "I got stuck at <code>PropsB</code>" helps more than "looks fine".</p>
+<h2>What the verdicts mean</h2>
+<ul>
+<li><strong>Checked</strong>: one reader found the statement and its proof sketch match the Lean.</li>
+<li><strong>Confirmed</strong>: two different readers checked it, at least one without AI doing the reading.</li>
+<li><strong>Concern</strong>: the latest reading found a mismatch or a gap.</li>
+<li><strong>Wall</strong>: the latest reader got stuck, and says where.</li>
+<li><strong>Unreviewed by humans</strong>: every reading so far was done by an AI.</li>
+</ul>
+<p>For an example, see any reading in the <a rel="noopener" href="https://riemannstatementaday.github.io/readings.md">log</a>; the first eighteen were done by Claude (AI) and say exactly which declarations were read.</p>
+<footer>Riemann Statement a Day is a community reading log run by volunteers, not affiliated with Alpöge, Anthropic, or the Lean and Mathlib maintainers. Plain-text copy: <a href="guide.md">guide.md</a>. Source: <a rel="noopener" href="https://github.com/riemannstatementaday/riemannstatementaday.github.io">GitHub</a>.</footer>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script>
+</body>
+</html>

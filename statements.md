@@ -1,6 +1,6 @@
 # Statement index
 
-All 416 statements of the [reading blueprint](https://github.com/chrisflav/riemann-blueprint), in proof order, with their reading status on [Riemann Statement a Day](https://riemannstatementaday.github.io/) as of 2026-11-25. Titles and Lean declaration names only; follow the links for the blueprint's text.
+All 416 statements of the [reading blueprint](https://github.com/chrisflav/riemann-blueprint), in proof order, with their reading status on [Riemann Statement a Day](https://riemannstatementaday.github.io/) as of 2026-12-01. Titles and Lean declaration names only; follow the links for the blueprint's text.
 
 
 ## The main theorems

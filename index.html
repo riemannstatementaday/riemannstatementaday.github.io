@@ -202,7 +202,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 
 </head>
 <body>
-<noscript><div class="wrap" style="padding-bottom:0"><p class="banner">This page builds itself with JavaScript. Without it, read the same content as plain text: <a href="guide.md">how to read</a> · <a href="paper.md">the paper</a> · <a href="readings.md">reading log</a> · <a href="statements.md">statement index</a> · <a href="llms.txt">llms.txt</a>.</p></div></noscript>
+<noscript><div class="wrap" style="padding-bottom:0"><p class="banner">This page builds itself with JavaScript. Without it, read the same content as plain text: <a href="guide.html">how to read</a> · <a href="paper.html">the paper</a> · <a href="readings.html">reading log</a> · <a href="statements.html">statement index</a> · <a href="llms.txt">llms.txt</a>.</p></div></noscript>
 <div class="wrap">
   <header>
     <span class="eyebrow">A community reading log · Lean proof of RH</span>
@@ -394,6 +394,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
 
   <footer>
     <p>Blueprint data: chrisflav/riemann-blueprint, read on 2026-11-24 (416 statements in 9 chapters; the blueprint counts chapters and sections too). Formal proof: Levent Alpöge, <a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener">alpo.ge/remark.pdf</a>; community mirror <a href="https://github.com/leanprover-community/riemann-hypothesis" target="_blank" rel="noopener">leanprover-community/riemann-hypothesis</a>.</p>
+    <p>Plain pages, readable without JavaScript: <a href="paper.html">the paper</a> · <a href="readings.html">reading log</a> · <a href="statements.html">statement index</a> · <a href="guide.html">how to read</a> · <a href="llms.txt">llms.txt</a>.</p>
     <p>Other reading aids: <a href="https://riemann.tamnd.com" target="_blank" rel="noopener">riemann.tamnd.com</a> (a drafted written proof) and <a href="https://github.com/nasqret/riemann-rev" target="_blank" rel="noopener">nasqret/riemann-rev</a> (a verification dashboard).</p>
   </footer>
 </div>
@@ -699,7 +700,7 @@ async function decide(owner,sid,publish,note,verdict,btns){
 function banner(t){const b=$("banner");b.textContent=t;b.hidden=!t}
 
 /* a small TeX subset, drawn as Unicode with sup/sub; no external math library */
-const TEXSYM={chi:"χ",zeta:"ζ",pi:"π",Gamma:"Γ",Lambda:"Λ",varepsilon:"ε",epsilon:"ε",alpha:"α",beta:"β",gamma:"γ",delta:"δ",theta:"θ",lambda:"λ",mu:"μ",nu:"ν",rho:"ρ",sigma:"σ",tau:"τ",phi:"φ",psi:"ψ",omega:"ω",iota:"ι",ell:"ℓ",Sha:"Ш",le:"≤",leq:"≤",ge:"≥",geq:"≥",ne:"≠",neq:"≠",mid:"∣",nmid:"∤",prod:"∏",sum:"∑",cong:"≅",otimes:"⊗",circ:"∘",to:"→",mapsto:"↦",dots:"…",ldots:"…",cdots:"⋯",infty:"∞",in:"∈",notin:"∉",subset:"⊂",times:"×",cdot:"·",pm:"±",asymp:"≍",ll:"≪",gg:"≫",approx:"≈",sim:"∼",lfloor:"⌊",rfloor:"⌋",langle:"⟨",rangle:"⟩",vee:"∨",wedge:"∧",forall:"∀",exists:"∃",log:"log",exp:"exp",Re:"Re",Im:"Im",quad:"  ",",":" ",";":" ","!":"",left:"",right:"",bigl:"",bigr:"",Bigl:"",Bigr:"",big:"",Big:""};
+const TEXSYM={chi:"χ",zeta:"ζ",pi:"π",Gamma:"Γ",Lambda:"Λ",varepsilon:"ε",epsilon:"ε",alpha:"α",beta:"β",gamma:"γ",delta:"δ",theta:"θ",lambda:"λ",mu:"μ",nu:"ν",rho:"ρ",sigma:"σ",tau:"τ",phi:"φ",psi:"ψ",omega:"ω",iota:"ι",ell:"ℓ",Sha:"Ш",le:"≤",leq:"≤",ge:"≥",geq:"≥",ne:"≠",neq:"≠",mid:" | ",nmid:" ∤ ",prod:"∏",sum:"∑",cong:"≅",otimes:"⊗",circ:"∘",to:"→",mapsto:"↦",dots:"…",ldots:"…",cdots:"⋯",infty:"∞",in:"∈",notin:"∉",subset:"⊂",times:"×",cdot:"·",pm:"±",asymp:"≍",ll:"≪",gg:"≫",approx:"≈",sim:"∼",lfloor:"⌊",rfloor:"⌋",langle:"⟨",rangle:"⟩",vee:"∨",wedge:"∧",forall:"∀",exists:"∃",log:"log",exp:"exp",Re:"Re",Im:"Im",quad:"  ",qquad:"    ",equiv:"≡",varphi:"φ",det:"det",dim:"dim",bmod:" mod ",setminus:"∖",cap:"∩",cup:"∪",partial:"∂",nabla:"∇",",":" ",";":" ","!":"",left:"",right:"",bigl:"",bigr:"",Bigl:"",Bigr:"",big:"",Big:""};
 const BB={A:"𝔸",C:"ℂ",F:"𝔽",N:"ℕ",Q:"ℚ",R:"ℝ",Z:"ℤ"};
 function texGroup(s,i){ // returns [content,nextIndex] for {..} or a single token
   if(s[i]==="{"){let d=1,j=i+1;while(j<s.length&&d){if(s[j]==="{")d++;else if(s[j]==="}")d--;j++}return [s.slice(i+1,j-1),j]}
@@ -719,6 +720,9 @@ function tex(s,host){
       if(name==="mathrm"||name==="operatorname"||name==="text"||name==="mathbf"||name==="mathcal"){const [g,j]=texGroup(s,i);flush();const sp=el("span");sp.style.fontStyle="normal";tex(g,sp);host.append(sp);i=j;continue}
       if(name==="bar"||name==="overline"){const [g,j]=texGroup(s,i);flush();const sp=el("span");tex(g,sp);sp.append("̄");host.append(sp);i=j;continue}
       if(name==="frac"){const [a,j]=texGroup(s,i);const [b,k]=texGroup(s,j);flush();const sp=el("span");tex(a,sp);sp.append("/");tex(b,sp);host.append(sp);i=k;continue}
+      if(name==="pmod"){while(s[i]===" ")i++;const [g,j]=texGroup(s,i);flush();host.append(" (mod ");const sp=el("span");tex(g,sp);host.append(sp,")");i=j;continue}
+      if(name==="binom"||name==="tbinom"){const [a,j]=texGroup(s,i);const [b,k]=texGroup(s,j);flush();const sp=el("span");sp.append("C(");tex(a,sp);sp.append(", ");tex(b,sp);sp.append(")");host.append(sp);i=k;continue}
+      if(name==="tfrac"||name==="dfrac"){const [a,j]=texGroup(s,i);const [b,k]=texGroup(s,j);flush();const sp=el("span");tex(a,sp);sp.append("/");tex(b,sp);host.append(sp);i=k;continue}
       if(name==="sqrt"){const [g,j]=texGroup(s,i);flush();host.append("√(");const sp=el("span");tex(g,sp);host.append(sp,")");i=j;continue}
       if(name in TEXSYM){buf+=TEXSYM[name];continue}
       buf+=name;continue;
