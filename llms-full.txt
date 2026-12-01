@@ -2,7 +2,7 @@
 
 > Riemann Statement a Day is a community reading log for the reading blueprint of Levent Alpöge's Lean proof of the Riemann Hypothesis. Each statement of the blueprint is read against the Lean source and the result is logged: it checks out, a mismatch or gap, or an honest wall. Checked statements are assembled into a human-readable paper that grows as the reading goes. Since 25 November 2026 the paper follows the much shorter Lean proof of Luke Sernau and colleagues (lsernau/grh-lean, about 300,000 lines), and it lists the other human-readable accounts in progress. A verdict here says whether the blueprint's account matches the Lean source; the proof itself is checked by the Lean kernel. The site is run by volunteers and is not affiliated with Alpöge, Anthropic, or the Lean and Mathlib maintainers.
 
-Status as of 2026-12-01: 21 readings logged; 18 statements checked, 0 confirmed, 2 with open concerns, 1 where a reader got stuck, out of 416. The paper has 12 sections.
+Status as of 2026-12-01: 21 readings logged; 18 statements checked, 0 confirmed, 2 with open concerns, 1 where a reader got stuck, out of 416. The paper has 13 sections.
 
 ## When this site is useful to someone
 
@@ -474,7 +474,7 @@ Finally $x^{99} + 4u + 2b \le fa\log^4 b$, because $a = xb$ and $\log b \ge x^{\
 
 *Proof of Theorem A(b).* Sort the family by translates $s \in t$. Bounds for the index add over a union of families (`TwistedLattice.indexLe_card_mul`), so Lemma 7.3 gives the bound $|t|\cdot\dim S_{\mathrm{ram}}\cdot 2u$. ∎ (`indexLe_normalizedPoincare`)
 
-**Status.** The normalising factor, Lemmas 7.1–7.3 and both proofs were read against [ShortAndEnough](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean) at commit `72fead1`. Inputs A1–A4 and the good-projection step are taken as stated. Writing out their proofs is the next part of the roadmap in §11.
+**Status.** The normalising factor, Lemmas 7.1–7.3 and both proofs were read against [ShortAndEnough](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean) at commit `72fead1`. Inputs A1–A4 and the good-projection step are taken as stated. Writing out their proofs is the next part of the roadmap (*Sections still to be written*).
 
 
 ## §8. Proof of Theorem B: enough forms
@@ -604,7 +604,67 @@ By Lemma 9.3 the third term is at most $db$. Since $b \le fa\log^4 b$, both term
 **Status.** Heights, Proposition 9.1, Lemmas 9.2 and 9.3 and the proof of Theorem C were read against [LongForms](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean) and [TwistedLattice](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/TwistedLattice.lean) at commit `72fead1`. The heights calculus (`HeightLe.mul`, `.pow`, `.neg_le_of_norm_map_le`) and `heightLe_pow_mul_det_gram` were read for their statements and the outline of their proofs. Inputs C1–C5 are taken as stated. Together they hold most of the arithmetic of the proof: Hecke $L$-values, the exchange identity, and congruences with Selmer bounds.
 
 
-## §10. The shorter proof: an index of its main statements
+## §10. The source of divisibility: theta functions at inert primes
+
+*Draft.*
+
+Theorem A depends on the divisibility of the chain of lifts (Input A3 of §7). That divisibility comes from one phenomenon: the Taylor coefficients of theta functions of CM elliptic curves are divisible by unexpectedly high powers of primes that do not split. This section describes how the folder `New/Derivatives` (about 12,000 lines in 23 files) proves this.
+
+**Status.** This section is a summary of the module notes of the files named below. Their proofs have not yet been read here, and nothing in this section is marked *checked*.
+
+## One curve
+
+Let $d$ be a prime with $d \equiv 7 \pmod 8$, and let $K = \mathbb{Q}(\sqrt{-d})$. Let $C$ be a lattice with complex multiplication by the integers of $K$, with a chosen point $t$ of order two, and let $\theta$ be the theta function of $C$: the translate by $t$ of its sigma function, twisted and normalised so that $\theta(0) = 1$. Write $x$ and $y$ for the usual coordinates of the curve, moved by $t$, and $g = -\log\theta$.
+
+Fix a prime $p$ that does not split in $K$ and an embedding $\mathbb{C} \to \mathbb{C}_p$, with valuation $v$ normalised by $v(p) = 1$. Put:
+
+- $\pi_p = p$ and $q_p = p^2$ if $p$ is inert;
+- $\pi_p = \sqrt{-d}$ and $q_p = p$ if $p = d$;
+- $\rho_p = v(\pi_p)/(q_p - 1)$ and $\gamma_p = \frac{1}{p-1} - \rho_p$.
+
+For inert $p$ this gives $\rho_p = \frac{1}{p^2-1}$ and $\gamma_p = \frac{p}{p^2-1}$. A series is *integral* if its coefficients have valuation $\ge 0$.
+
+> **Fact 10.1 (Frobenius congruence).** $\theta(\pi_p z)/\theta(z)^{q_p} \equiv 1 \pmod{\pi_p}$ as power series in $y$ with integral coefficients. Hence $q_p\,g(z) - g(\pi_p z)$ is divisible by $\pi_p$. (`exists_rescale_theta_eq_pow_mul_one_add_smul`, `exists_negLogTheta_frobenius_congruence`, [FrobeniusCongruence](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/FrobeniusCongruence.lean).)
+
+The reason is classical. At a non-split prime the curve has supersingular reduction, and multiplication by $\pi_p$ reduces to the $q_p$-power Frobenius. So $\theta(\pi_p z)$ and $\theta(z)^{q_p}$ agree to first order modulo $\pi_p$.
+
+> **Fact 10.2 (the exponent on one curve).** For some $\varpi$ with $v(\varpi) = \rho_p$, we have $\theta(\varpi z) = W(z)\exp(c_\varpi\,\Xi_1(z))$. Here $W$ and $\Xi_1$ are integral and $c_\varpi = \varpi^{p+1}/p$. Modulo $\pi_p$, $\Xi_1$ has only terms $(z^{p^e}z)^{p^j}$ with $e$ odd, or any $e$ when $p = d$. For inert $p$ the coefficient of $z^{p+1}$ in $\Xi_1$ is a unit. (`CMLattice.exists_exponent_tsum`, [Exponent](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/Exponent.lean).)
+
+The module note gives the proof in four steps:
+
+1. Average over roots of unity to keep the part of $g$ in degrees $\equiv p + 1 \pmod{q_p - 1}$.
+2. Use Fact 10.1 to get a functional equation for $\Xi_1$.
+3. Solve the equation degree by degree. For inert $p$, $\Xi_1 \equiv \lambda\,Y^{p+1}$ with $Y \equiv \sum_j z^{q_p^{\,j}}$.
+4. Show that $\lambda$ is a unit.
+
+So the coefficient of $z^l$ in $\theta$ is far more divisible than a general power series with the same growth would be. The gain per degree is the rate $\gamma_p$. The module notes add that this slope, $p/(p^2-1)$ for inert $p$, is attained in infinitely many degrees and is known in the literature (Bannai–Kobayashi; Bannai–Kobayashi–Yasuda).
+
+## Many places at once
+
+The construction uses products $\prod_j\theta(u_j^\dagger z)^{m_j}$ in many variables $z_{(\tau, c)}$, indexed by the infinite places $\tau$ of the CM field $E$. The vectors $u_j$ form a *resolution of the identity*, a Parseval frame: $z = \sum_j m_j\,(u_j^\dagger z)\,u_j$.
+
+> **Fact 10.3 (partners).** For $e$ odd (any $e$ if $p = d$), the $p^e$-th power at a place $\tau$ agrees modulo $\pi_p$ with complex conjugation at its *partner* $-p^e\tau$. So the sums $\sum_j m_j\,(u_j^\dagger z)^{p^e}(u_j^\dagger z)$ agree modulo $\pi_p$ with the *couplings* $\Gamma_e = \sum_{\tau, c} z_{(\tau,c)}^{p^e} z_{(-p^e\tau,c)}$. ([ThetaProducts](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/ThetaProducts.lean).)
+
+> **Fact 10.4 (normal form).** Such a product, times any integral series in the $y(u_j^\dagger z)$, has the normal form $F(\varpi z) = W\exp\big(c_\varpi\sum_{e,j}\lambda_{ej}\Gamma_e^{\,p^j}\big)$, with $W$ integral (`exists_hasNormalForm`). If the couplings are made divisible by $\pi_p$, the series becomes integral up to the relevant degree ([NormalForm](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/Divisibility/NormalForm.lean)).
+
+## The count
+
+The vectors of derivatives used by the chain are *jets*: values at $0$ of a polynomial in $\partial$ applied to such a series. They are taken along products of minors indexed by fillings of Young diagrams, one diagram at each place.
+
+> **Fact 10.5 (the count).** The jet of a series in normal form along a product of minors has the divisibility predicted by the shapes of the diagrams, up to an explicit deduction. (`norm_jet_minorProd_le_of_hasNormalForm`, [Count](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/Divisibility/Count.lean).)
+
+The proof has three parts. An integral change of directions makes the couplings that matter divisible by $\pi_p$ ([NullFrames](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/Divisibility/NullFrames.lean)); its determinant costs at most the deduction. The series is then integral in the needed degree. Legendre's formula for $v(l!)$ then gives the divisibility, each box gaining about $\gamma_p$.
+
+> **Fact 10.6 (sharpness).** The forced divisibility $S_p$ (`localPrimeSumTotal`) is attained in every degree $l$ between the weights $\kappa$ and $\kappa + x^{42}$, at all primes at once. There is a single number $t \ne 0$ with small conjugates such that at every prime $p$ some Taylor coefficient of degree $l$, suitably normalised, has valuation at most $S_p + v(t)$. (`exists_rpow_neg_localPrimeSumTotal_le_norm_coeff`, [BoundAttained](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/Sharpness/BoundAttained.lean).)
+
+## Why this produces the prime sum
+
+The predicted divisibility $S_p$ at a non-split prime $p$ depends on the weight $\kappa(\tau)$ and on the partners $-p^e\tau$. Summed over primes with weight $\log p$, these local amounts make up the prime sum $s_{\mathrm{fin}}$ of §5, with $\Lambda_K(n) = \Lambda(n)(1 - \chi_d(n))$. Split primes contribute nothing, because they give no supersingular reduction. The places $-n\tau$ in the definition of $s_{\mathrm{fin}}$ are the partners of Fact 10.3. So the error term $R(y)$ of the prime sum enters the proof as the difference between this forced divisibility and the size of the same numbers. That size is measured by $s_\infty(j) = \log j! + j\log(M/\Omega)$.
+
+This matching of $S_p$ with $s_{\mathrm{fin}}$ comes from the module notes and the definitions in [PrimeSums](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/PrimeSums.lean). It is how the pieces are meant to fit, and it has not been checked line by line.
+
+
+## §11. The shorter proof: an index of its main statements
 
 *Checked against the Lean.*
 
@@ -675,46 +735,70 @@ The main statements of the shorter proof ([lsernau/grh-lean](https://github.com/
 - `New.Data.heightLe_liftDeterminant_ratio` ([LiftVolumeHeight](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/OneLift/LiftVolumeHeight.lean)): the cost of one lift (Input C2). §9. *statement read.*
 - `New.Data.exists_span_isAuxiliaryForm_eq_top` ([LongForms](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean)): auxiliary forms span the target (Input C4). §9. *reduction read; its input not.*
 
+- `New.exists_negLogTheta_frobenius_congruence` ([FrobeniusCongruence](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/FrobeniusCongruence.lean)): the Frobenius congruence for $-\log	heta$ (Fact 10.1). §10. *module note read.*
+- `CMLattice.exists_exponent_tsum` ([Exponent](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/Exponent.lean)): the exponent on one curve (Fact 10.2). §10. *module note read.*
+- `New.exists_hasNormalForm` ([ThetaProducts](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/FormalGroup/ThetaProducts.lean)): the normal form of theta products (Facts 10.3–10.4). §10. *module note read.*
+- `New.norm_jet_minorProd_le_of_hasNormalForm` ([Count](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/Divisibility/Count.lean)): the count of divisibility (Fact 10.5). §10. *module note read.*
+- `New.Data.exists_rpow_neg_localPrimeSumTotal_le_norm_coeff` ([BoundAttained](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Derivatives/Sharpness/BoundAttained.lean)): sharpness (Fact 10.6). §10. *module note read.*
 
 Not yet indexed: the proofs of the inputs of §7–§9 (the seesaw identity, the size and divisibility of the chain, the second moment, the regular family of twists, single lifts and Hecke $L$-values) and the background files in `Lib`. The repository's own [INDEX.md](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/INDEX.md) and [GUIDE.md](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md) list every file.
 
 
-## §11. Sections still to be written
+## §12. Sections still to be written
 
 *Outline only.*
 
-The end goal is a complete human-readable proof of the generalized Riemann Hypothesis for Dirichlet $L$-functions. Following the shorter proof, what remains, in order:
+The end goal is a complete human-readable proof of the generalized Riemann Hypothesis for Dirichlet $L$-functions. To be plain about where things stand: neither this paper nor any other account listed in the next section is yet such a proof. The analytic reduction (§4), the main inequality (§5) and the deduction of Theorems A, B and C from named inputs (§7–§9) are written out and checked against Lean. The inputs are not.
 
-1. The zero-density estimate for quadratic twists behind Lemma 4.7, written out (now only sketched).
-2. The construction itself: the CM field $E$, the places $\Phi_a$ and $\Phi_b$, the spaces $X_j$ and $Y_j$, source and target forms, the chain of lifts, and the scales.
-3. The inputs of Theorem A (§7): the seesaw identity, then the size and the divisibility of the composite lift, and the spanning by short source forms.
-4. The inputs of Theorem B (§8): the near isometry and the second moment of the Poincaré map (unfolding, Bessel functions, the idempotent $e_0$).
-5. The inputs of Theorem C (§9): the regular family of twists (congruences, Galois representations, Selmer bounds), the cost of one lift, the factorisation of $Z(\xi)$ by the exchange identity, and the auxiliary forms.
-6. Why $m$ cannot exceed about $\sqrt x$: the error terms of the inputs as functions of $m$.
-7. The background results of `Lib`, each matched with a published theorem or proved.
+## The ledger
 
-Done so far:
+Here is what remains, measured in lines of the readable Lean edition at commit `72fead1`. Each entry names the folder, the inputs it proves, and its largest parts.
 
-- the proof of Theorem 4.1 from Landau's lemma (§4);
-- the main inequality with its consequences (§5);
-- the top-level proofs of Theorems A, B and C from their inputs (§7–§9).
+- `New/UpperBound`, 35,000 lines, Inputs A1–A4 (§7): seesaw identity 9,000; elementary divisors 8,300; objects 7,900; divisibility 6,000; size 2,200; kernels 1,800.
+- `New/Derivatives`, 12,000 lines, the divisibility behind Input A3. Summarised in §10, not yet read.
+- `New/Spanning`, 59,000 lines, Inputs B1–B2 (§8): frames 15,900; unfolding 14,800; remaining terms 14,100; Bessel functions 6,500; main term 5,800. The second-moment lemma itself is written in §8.
+- `New/Determinant`, 21,700 lines, Inputs C3–C5 (§9): exchange identity 8,800; auxiliary forms 7,800; chain 3,400; norms 1,300. The twist step is written in §9.
+- `New/OneLift`, 17,300 lines, Input C2: comparison operator 8,700; Hecke values 4,500; false lifts 2,700.
+- `New/Congruences`, 34,800 lines, Input C1: first order 10,800; lifting 9,100; Selmer 8,400; Galois representations 3,400; local loss 2,500.
+- `New/Appendix`, 5,000 lines: discrete series.
+- `New/Reduction`, 6,200 lines: written in §4–§9, except the choice of the data.
+- `Lib`, 285,000 lines: background results. Each should be matched with a published theorem in the form used, or proved.
 
-The original route of §3 continues to be read statement by statement on the main page. To help with either, [send a reading](https://riemannstatementaday.github.io/#send).
+The order of work:
+
+1. The zero-density estimate for quadratic twists behind Lemma 4.7.
+2. The construction: the field $E$, the places, the spaces $X_j$ and $Y_j$, the forms, the chain of lifts and the scales.
+3. `New/Derivatives`, then the inputs of Theorem A.
+4. The inputs of Theorem C, which carry most of the arithmetic.
+5. The inputs of Theorem B, which are mostly harmonic analysis.
+6. Why $m$ cannot exceed about $\sqrt x$.
+7. The `Lib` background.
+
+The accounts in the next section already cover parts of this. In particular, Eric Vergo's blueprint gives an informal proof beside each of its entries, and Jimmie Adriazola's GRH manuscript follows the same readable Lean edition. Before a part is written here, it should be compared with those. To help, [send a reading](https://riemannstatementaday.github.io/#send).
 
 
-## §12. Other accounts
+## §13. Other accounts
 
 *Draft.*
 
-Several groups are writing human-readable accounts of the two proofs. They are independent of this page and of one another, and none of them is complete. In alphabetical order of where they live:
+Several people are writing human-readable accounts of the two Lean proofs. They are independent of this page and of one another. As of 1 December 2026 none of them claims to be a complete proof independent of Lean. The [Wikipedia article](https://en.wikipedia.org/wiki/Alp%C3%B6ge's_proof_of_the_Riemann_hypothesis) says the same, and each account below states its own gaps. Sizes and dates are as each source gave them when checked on 1 December 2026.
 
-- **[jimjamzola/RH-Alpoge-Reconstruction](https://github.com/jimjamzola/RH-Alpoge-Reconstruction)**: a conventional-language reconstruction of Alpöge's original route (CC BY 4.0).
-- **[lsernau/grh-lean](https://github.com/lsernau/grh-lean)**: the shorter Lean proof itself. Its readable edition has a [reading guide](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md), a glossary of its words and letters, a table of scales, and a note at the head of every file with its relation to the literature. It has passed machine checks only.
-- **Michael Rubinstein (Waterloo), [Alpöge/Claude proof of GRH](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/)**: an [outline of the shortened proof](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf) in fifteen steps, in the language of classical analytic number theory, which proves the analytic reduction and the deduction from Theorems A, B and C and outlines those three; and a longer [guide to the original proof for ζ](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper.pdf), which reduces it to numbered hypotheses stated in classical terms. Both are works in progress, written with AI tools, as the page says.
+## Of the shorter proof (GRH, the route followed here)
+
+- **Eric Vergo, [GRH blueprint](https://eric-vergo.github.io/grh-lean/)** ([repository](https://github.com/eric-vergo/grh-lean), Apache-2.0, written with OpenAI Codex as the page says). Seven chapters on the readable edition of [lsernau/grh-lean](https://github.com/lsernau/grh-lean). Three of them are named for Theorems A, B and C. Each of its 95 entries has a statement and an informal proof beside its Lean declaration, and a reference audit records how citations were checked. It is the most systematic informal companion to the Lean source found here. How far its informal proofs reach into the deep inputs (§7–§9) has not been assessed here.
+- **Jimmie Adriazola**, *The Alpöge–Claude Argument for the Riemann Hypothesis* (117 pages, 26 November 2026, `canonical/` in [jimjamzola/RH-Alpoge-Reconstruction](https://github.com/jimjamzola/RH-Alpoge-Reconstruction), CC BY 4.0). It follows the same readable Lean edition, is open for community review, and describes itself as conditional.
+- **Michael Rubinstein** (Waterloo), [An outline of the shortened proof](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf) (45 pages, version of 27 November 2026, [project page](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/)). A study guide in fifteen steps, in the language of classical analytic number theory. It proves the analytic reduction and the deduction from Theorems A, B and C, and outlines those three. It is a work in progress, written with AI tools.
+- **[riemann-rev](https://nasqret.github.io/riemann-rev/)**. A reading of the condensed proof: a long handout, a reading edition, browsable notes with Lean source, and a catalogue of background results. It says plainly that no mathematician has refereed it.
+- **[lsernau/grh-lean](https://github.com/lsernau/grh-lean)**, the shorter Lean proof itself. Its [reading guide](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md) and the note at the head of every file are the basis of §6–§10 here. It has passed machine checks only.
+
+## Of the original proof
+
+- **Jimmie Adriazola**, *On Alpöge's Proof of the Riemann Hypothesis* (73 pages, 28 November 2026, `JustRH/` in the same repository). For $\zeta$ only. It marks each step it leaves out as a "landmine" and is conditional on them. The repository also holds a 293-page reconstruction of the original Lean archive, whose correspondence with the archive is partial.
+- **Michael Rubinstein**, [The Alpöge–Claude proof of the Riemann hypothesis explained for the Riemann zeta function](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper.pdf) (265 pages, version 2, 22 November 2026). It reduces the proof to thirteen numbered hypotheses stated in classical terms. Work in progress.
 - **[rh-lean-roadmap/rh-lean-roadmap](https://github.com/rh-lean-roadmap/rh-lean-roadmap)**: an exposition of the original proof with a source index and shorter reading guides (CC BY 4.0).
 - **[shosonoda.github.io/lean-rh-alpoge](https://shosonoda.github.io/lean-rh-alpoge/grh.html)**: an independent build report on the Lean proofs.
 
-If you know of another, [send it as a reading](https://riemannstatementaday.github.io/#send) of the kind *Question or correction*.
+If you know of another account, or of a correction to a description here, [send it as a reading](https://riemannstatementaday.github.io/#send) of the kind *Question or correction*.
 
 
 ---
