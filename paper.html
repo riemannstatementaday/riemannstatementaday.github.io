@@ -250,25 +250,182 @@ for all large integers $x$ (<code>eventually_primeRemainder_natCast_le</code>). 
 <h2>The scales</h2>
 <p>$q_0$ and $d$ are fixed, $x \to \infty$, and the other parameters are powers or exponentials of $x$: $m \in [\sqrt x, 2\sqrt x]$ lifts, ranks $r \approx x^5$, a number $T \approx x^{11}$ of places at which the derivatives are taken, a much larger cut-off $x_1 = \lfloor \exp(x^{\varepsilon/6}) \rfloor$ and a scale $b$ with $\log b \approx x^\varepsilon$. The full table is in §3 of the <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md">reading guide</a>.</p>
 <p><strong>Status.</strong> The subsections marked <em>(checked)</em> were read against the Lean source at commit <code>72fead1</code>: <code>totalRemainder_eq</code>, <code>star_inequality</code>, <code>Data.primeRemainder_le</code>, <code>eventually_primeRemainder_natCast_le</code> and <code>eventually_primeRemainder_le_rpow</code>. They use Theorems A–C (§6) exactly as stated. The other subsections describe the design of the construction from the module notes and Rubinstein's outline, and have not been read against the proofs.</p>
-<h2>§6. The shorter proof, III: the three theorems</h2>
-<p><em>Outline only.</em></p>
-<p>The main inequality of §5 rests on three theorems of the Lean development. This section states them in words and says what each rests on. Proofs are still to be written; each will become its own section as it is read.</p>
+<h2>§6. The shorter proof, III: the objects and the three theorems</h2>
+<p><em>Checked against the Lean.</em></p>
+<p>The main inequality of §5 rests on three theorems. This section fixes the objects they speak about and states them as they are stated in Lean. The next three sections prove them: §7 proves Theorem A, §8 proves Theorem B and §9 proves Theorem C. Each proof is complete at its top level and was read against the Lean source. Each also uses deeper results, called <em>inputs</em>, which are stated there in a box and marked as not yet proved here.</p>
+<h2>The objects</h2>
+<p>The data fix a CM field $E$ with $f$ infinite places, the scales $x, x_1, b$ and $a = xb$ of §5, a number $m$ of lifts, and a rank $r$; the source has rank $k = r + 1 - m$. Write $u = fa\log^3 b$ for the <em>unit of loss</em> (<code>errorUnit</code>).</p>
+<ul>
+<li><strong>Source.</strong> $S$ is the space of source forms, of dimension $D_X$. The <em>source</em> proper is its subspace $S_{\mathrm{ram}}$ of ramified source forms. It misses at most a share $f/(N - 1) \le b^{-8}$ of $S$, where $N$ is an auxiliary prime level; in particular $D_X \le 2\dim S_{\mathrm{ram}}$ (<code>finrank_sourceForm_le_two_mul</code>).</li>
+<li><strong>Target.</strong> A finite group $\bar G = \prod_w GL_r(\mathbb{F}_w)$, over chosen places $w$ above the two level primes, acts on the forms on the indefinite space $Y_0$. A central idempotent $e_0$ of its group algebra projects onto the <em>good</em> forms. They make up the target $T$, of dimension $d$ (<code>targetDim</code>).</li>
+<li><strong>Poincaré map.</strong> $\mathcal{P}$ sends source forms to forms on $Y_0$.</li>
+<li><strong>Lifts.</strong> For each $m$-fold twist $\xi$, a character with modulus $Q(\xi)$, the map $\Theta_\xi$ is the chain of $m$ theta lifts from $Y_0$ to a definite space $Y_m$, twisted by $\xi$. $\Theta_1$ is the untwisted chain.</li>
+<li><strong>The maps $s\mathfrak{p}$.</strong> For $s \in \bar G$, put $s\mathfrak{p} = c_B\,c_{ss}^{-1}\,|\bar G|\,e_0\,s\,\mathcal{P}$, a map from $S_{\mathrm{ram}}$ to $T$ (<code>normalizedPoincare s</code>). Here $c_{ss} \ne 0$ is the constant of the seesaw identity and $c_B &gt; 0$ is a rational normalising factor, both defined in §7.</li>
+</ul>
+<p>The target is a <em>twisted lattice</em> (<code>targetLattice</code>). Let $\iota$ run over the pairs of a prime $\ell$ and an isomorphism $\mathbb{C} \cong \bar{\mathbb{Q}}_\ell$, written $\iota \mid \ell$.</p>
+<ul>
+<li>A target form $y$ is <em>integral at</em> $\iota$ if $\Theta_\xi y$ is integral at $\iota$ for every $m$-fold twist $\xi$ with $\mathrm{Nm}\,Q(\xi)$ prime to $\ell$.</li>
+<li>A family $y_1, \dots, y_n$ has <em>index at most</em> $\delta$ if there are $e_\ell \ge 0$ with $\sum_\ell e_\ell\log\ell \le \delta$, and at each $\iota \mid \ell$ a matrix that is integral at $\iota$, has determinant of valuation at most $e_\ell$, and takes the family to forms integral at $\iota$. This measures divisibility.</li>
+<li>It has <em>covolume at most</em> $c$ if, for every automorphism $\sigma$ of $\mathbb{C}$, the Gram determinant of the conjugates $\sigma\Theta_1 y_i$ is at most $e^c$. This measures size.</li>
+</ul>
+<p>Write $\Vert\Theta_1 y\Vert_\sigma^2$ for the squared length of the conjugate of $\Theta_1 y$ by $\sigma$ (<code>normSqAt</code>). As in §5, $h \ge 0$ is the main amount and $\mathrm{rem}$ the total remainder.</p>
+<h2>The statements</h2>
 <blockquote>
-<p><strong>Theorem A (short forms).</strong> A suitable multiple of the projected Poincaré series has short lifts and small index: there is a spanning family of integral source forms whose target images, and all their translates by a finite group, have $m$-step lifts of logarithmic squared length at most $h - m\,\mathrm{rem}$, up to the error.</p>
+<p><strong>Theorem A (short forms).</strong> (a) The source $S_{\mathrm{ram}}$ is spanned by forms $\varphi$ that are integral at every $\iota$ and satisfy $\Vert\Theta_1(s\mathfrak{p}\,\varphi)\Vert_\sigma^2 \le \exp(h - m\,\mathrm{rem} + fa\log^4 b)$ for all $s \in \bar G$ and all automorphisms $\sigma$ of $\mathbb{C}$. (b) Let $t \subseteq \bar G$ be finite. A family of target forms $s\mathfrak{p}\,\varphi$, with $s \in t$ and $\varphi \in S_{\mathrm{ram}}$ integral at every $\iota$, has index at most $|t|\cdot\dim S_{\mathrm{ram}}\cdot 2u$.</p>
 </blockquote>
-<p>In Lean: <code>D.span_short_integralRamified_eq_top</code> and <code>D.indexLe_normalizedPoincare</code>, in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>. It rests on the <em>seesaw identity</em>: lifts along the chain that starts on the indefinite group, defined by automorphic integrals, are a fixed nonzero constant times lifts along chains of definite hermitian lattices, which are finite matrices of CM theta derivatives (<code>D.seesaw_identity</code>, in <code>New/UpperBound/Seesaw</code>). Their size and divisibility can then be computed term by term (<code>New/UpperBound/Divisibility</code>, <code>New/UpperBound/Size</code>).</p>
+<p>Lean: <code>span_short_integralRamified_eq_top</code> and <code>indexLe_normalizedPoincare</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>).</p>
 <blockquote>
-<p><strong>Theorem B (enough forms).</strong> A controlled number of translates of these forms span almost all of the target space.</p>
+<p><strong>Theorem B (enough forms).</strong> $d \ge 1$, and there is a set $t \subseteq \bar G$ with $|t|\cdot\dim S_{\mathrm{ram}} \le 5d\log(1 + 2b^2)$ such that the images $s\mathfrak{p}(S_{\mathrm{ram}})$, $s \in t$, together span at least $(1 - 4/b^2)\,d$ dimensions.</p>
 </blockquote>
-<p>In Lean: <code>D.enough_forms</code>. It rests on a second-moment computation: the Poincaré series is nearly an isometry whose translates spread evenly (<code>New/Spanning</code>). The ingredients are an unfolding, Bessel functions at the real places, Kloosterman-type sums and a sieve over all places.</p>
+<p>Lean: <code>enough_forms</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>).</p>
 <blockquote>
-<p><strong>Theorem C (integral forms are long).</strong> For the same family, the covolume plus twice the index is at least about $h$ times the dimension.</p>
+<p><strong>Theorem C (integral forms are long).</strong> Let $y_1, \dots, y_n$ be linearly independent target forms with $n \ge (1 - 4/b^2)\,d$, of index at most $\delta$ and covolume at most $c$. Then $c + 2\delta \ge d\,(h - 3fa\log^4 b)$.</p>
 </blockquote>
-<p>In Lean: <code>D.integral_forms_long</code>, in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a>. The proof reads the product formula at each prime $\ell$ in a family twisted by a character chosen for $\ell$ (<code>TwistedLattice.covolume_add_index_nonneg</code>). That turns the lower bound into ratios of Hecke $L$-values, whose heights are bounded through an exchange identity for theta integrals. The denominators that appear are controlled with Galois representations and Selmer groups (<code>New/Congruences</code>).</p>
+<p>Lean: <code>integral_forms_long</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a>).</p>
+<p>§5 shows how the three combine. Theorem A bounds the covolume from above, through Hadamard's inequality, and bounds the index. Theorem B supplies enough forms. Theorem C bounds the covolume from below. The main amount $h$ cancels and leaves $m\,\mathrm{rem} \le fa\log^5 b$.</p>
 <h2>What the three theorems rest on</h2>
 <p>The development sorts its background into <code>Lib</code> (results classed as known in the literature, often in a weaker form that suffices here) and <code>New</code> (the argument). <code>Lib</code> has about 177,000 lines, <code>New</code> about 122,000. Among the background: class field theory and Artin reciprocity; $\ell$-adic and Hodge cohomology; Galois representations of eigenforms, matched with Hecke polynomials for most Frobenius elements only; $p$-adic Hodge theory and Kisin modules; Shimura varieties; the Siegel–Weil and Rallis inner product formulas; a simple trace formula; a Chowla–Selberg formula; and primes in progressions. The <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md">reading guide</a>, §1, names the file for each, and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/INDEX.md">INDEX.md</a> gives sources.</p>
 <p>A human-readable proof will need either a written proof of each of these in the form used, or a precise citation of a published theorem that implies it. Matching each weakened <code>Lib</code> statement with the literature is a reading task in its own right.</p>
-<h2>§7. The shorter proof: an index of its main statements</h2>
+<h2>§7. Proof of Theorem A: short forms</h2>
+<p><em>Draft.</em></p>
+<p>This section proves Theorem A of §6. The top-level argument follows <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a> and was read against it. The four inputs are stated as the Lean development states them. Their proofs are among the largest parts of the development and are not written here yet.</p>
+<h2>The inputs</h2>
+<p>Each twist $\vartheta$ has two chains of lifts that end on the definite space $Y_m$. The <em>lower chain</em> $\iota_\vartheta$ lifts forms on $Y_0$ by $m$ theta lifts. The <em>composite lift</em> $B_{\vartheta,\Psi}$ lifts a source form along the upper spaces $X_0 \to X_m$, with Schwartz data glued from a <em>chain datum</em> $\Psi$, and restricts it to $Y_m$. The upper chain is a finite matrix of derivatives of CM theta functions, so its size and its divisibility can be computed term by term.</p>
+<blockquote>
+<p><strong>Input A1 (seesaw identity).</strong> There is a constant $c_{ss} \ne 0$ such that every twist $\vartheta$ has a chain datum $\Psi$ with $\iota_\vartheta(\mathcal{P}\varphi) = c_{ss}\,B_{\vartheta,\Psi}\,\varphi$ for all ramified source forms $\varphi$. (<code>seesaw_identity</code>, <code>New/UpperBound/Seesaw</code>; statement read.)</p>
+<p><strong>Input A2 (size of the composite lift).</strong> Let $\Psi$ be a chain datum for the trivial twist. If every value of $\sigma\varphi$ has squared norm at most $e^{B}$, then every value of the $\sigma$-conjugate of $B_{1,\Psi}\,\varphi$ has squared norm at most $e^{B + \beta}$, where $\beta = h - m\,\mathrm{rem} + 2\sum_\ell g^+_\ell\log\ell + u$. The sum runs over the primes $\ell &lt; x_1$ that do not split in $K$, and $g^+_\ell$ is the divisibility asked of the chain at $\ell$ (<code>gain</code>). (<code>weylNormSq_compositeLift_le</code>, <code>New/UpperBound/Size</code>; statement read.)</p>
+<p><strong>Input A3 (divisibility of the composite lift).</strong> There are numbers $\mathrm{err}_\ell \ge 0$ that vanish unless $\ell = N$ or $\ell &lt; x_1$ is non-split, with $\sum_\ell \mathrm{err}_\ell\log\ell \le u$ over every finite set of primes. At each $\iota \mid \ell$ there is a submodule $S_\iota$ of the integral ramified source forms, of colength dividing $\ell^{j}$ with $j \le \mathrm{err}_\ell\,D_X$. For $\varphi \in S_\iota$, $B_{\vartheta,\Psi}\,\varphi$ has valuation at least $g^+_\ell - \mathrm{err}_\ell$ at $\iota$, for every twist $\vartheta$ of level prime to $\ell$ and every chain datum $\Psi$ of $\vartheta$. (<code>exists_err_gaugeLe_compositeLift</code>, <code>New/UpperBound/Divisibility</code>; statement read.)</p>
+<p><strong>Input A4 (short source forms).</strong> $S_{\mathrm{ram}}$ is spanned by forms that are integral at every $\iota$ and whose values have all conjugates of squared norm at most $e^{u}$. (<code>span_isShort_ramifiedSourceForms_eq_top</code>, <code>New/UpperBound/Size/ShortColumns</code>; statement read.)</p>
+</blockquote>
+<p>There is also a routine step from $Y_0$ to the target, stated in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Size/ArchimedeanSize.lean">ArchimedeanSize</a>. Replacing a form $z$ on $Y_0$ by $|\bar G|\,e_0\,s\,z$ keeps every lift of a scalar multiple of $z$ integral wherever it was integral. It changes a bound $e^{B}$ on the values of the lift of $z$ into the bound $e^{x^{99} + B}$ on the squared length of the lift of $|\bar G|\,e_0\,s\,z$ (<code>goodProjTranslate_mem_integralForms</code>, <code>normSqAt_goodProjTranslate_le</code>).</p>
+<h2>The normalising factor <em>(checked)</em></h2>
+<p>Put $g_\ell = \lfloor g^+_\ell - \mathrm{err}_\ell \rfloor$ and $c_B = \prod_\ell \ell^{-g_\ell}$, the product over the non-split primes $\ell &lt; x_1$ and $\ell = N$ (<code>invGainFactor</code>). It is a positive rational number. If $\ell$ is outside the product then $g_\ell = 0$, so $|c_B|_\ell = |\ell^{-g_\ell}|_\ell$ for every prime $\ell$ (<code>norm_invGainFactor</code>).</p>
+<blockquote>
+<p><strong>Lemma 7.1.</strong> $\log c_B \le -\sum_{\ell &lt; x_1 \text{ non-split}} g^+_\ell\log\ell + u + b$.</p>
+</blockquote>
+<p><em>Proof.</em> $\log c_B = \sum_\ell (-g_\ell)\log\ell$, and $-g_\ell \le -g^+_\ell + \mathrm{err}_\ell + 1$ by the definition of the floor. The level $N$ is at least $x_1$, so it has no gain. The errors contribute at most $u$ by Input A3. The rounding contributes $\sum\log\ell$ over the primes below $x_1$ and $N$. That is at most $\lceil x_1\rceil x_1 + \log N \le b$, because $b$ is far larger than $x_1$ and $N$. ∎ (<code>log_invGainFactor_le</code>)</p>
+<p>The factor $c_B$ divides out the divisibility that the chain is known to have. Lemma 7.1 says this costs in size exactly the gain $\sum g^+_\ell\log\ell$, up to the loss.</p>
+<h2>Proof of Theorem A(a) <em>(checked)</em></h2>
+<p>By Input A4 it suffices to treat a short form $\varphi$; such a form is integral at every $\iota$. Fix $s$ and $\sigma$, and put $z = c_{ss}^{-1}\mathcal{P}\varphi$.</p>
+<ol>
+<li>By Input A1 with the trivial twist, $\iota_1 z = B_{1,\Psi}\,\varphi$ for some chain datum $\Psi$.</li>
+<li>By Input A2 with $B = u$, every value of the $\sigma$-conjugate of $\iota_1 z$ has squared norm at most $\exp(u + \beta)$.</li>
+<li>Passing to $y = |\bar G|\,e_0\,s\,z$ gives $\Vert\Theta_1 y\Vert_\sigma^2 \le \exp(x^{99} + u + \beta)$.</li>
+<li>$s\mathfrak{p}\,\varphi = c_B\,y$, and $c_B$ is rational, so $\Vert\Theta_1(s\mathfrak{p}\,\varphi)\Vert_\sigma^2 = \exp(2\log c_B)\,\Vert\Theta_1 y\Vert_\sigma^2$.</li>
+</ol>
+<p>Add the exponents and use Lemma 7.1. The gains $2\sum g^+_\ell\log\ell$ from $\beta$ and from $2\log c_B$ cancel:
+$$\Vert\Theta_1(s\mathfrak{p}\,\varphi)\Vert_\sigma^2 \le \exp\big(h - m\,\mathrm{rem} + x^{99} + 4u + 2b\big).$$
+Finally $x^{99} + 4u + 2b \le fa\log^4 b$, because $a = xb$ and $\log b \ge x^{\varepsilon}$ is large. ∎ (<code>span_short_integralRamified_eq_top</code>)</p>
+<h2>Proof of Theorem A(b) <em>(checked)</em></h2>
+<blockquote>
+<p><strong>Lemma 7.2 (integrality).</strong> Let $\iota \mid \ell$ and $s \in \bar G$. Suppose that $B_{\vartheta,\Psi}\,\varphi$ has valuation at least $g^+_\ell - \mathrm{err}_\ell$ at $\iota$, for every twist $\vartheta$ of level prime to $\ell$ and every chain datum $\Psi$ of $\vartheta$. Then $s\mathfrak{p}\,\varphi$ is integral at $\iota$.</p>
+</blockquote>
+<p><em>Proof.</em> Let $\vartheta$ be an $m$-fold twist with $\mathrm{Nm}\,Q(\vartheta)$ prime to $\ell$. Input A1 gives a chain datum $\Psi$ with $\iota_\vartheta(c_{ss}^{-1}\mathcal{P}\varphi) = B_{\vartheta,\Psi}\,\varphi$. Since $g_\ell \le g^+_\ell - \mathrm{err}_\ell$, the form $\ell^{-g_\ell}B_{\vartheta,\Psi}\,\varphi$ is integral at $\iota$. Also $c_B$ has the same $\iota$-adic absolute value as $\ell^{-g_\ell}$, so $c_B\,\iota_\vartheta(c_{ss}^{-1}\mathcal{P}\varphi)$ is integral at $\iota$. The good projection keeps this. So $\Theta_\vartheta(s\mathfrak{p}\,\varphi) = c_B\,\Theta_\vartheta(|\bar G|\,e_0\,s\,c_{ss}^{-1}\mathcal{P}\varphi)$ is integral at $\iota$. ∎ (<code>normalizedPoincare_mem_integralVectors</code>)</p>
+<blockquote>
+<p><strong>Lemma 7.3 (one translate).</strong> Fix $s$. A family of forms $s\mathfrak{p}\,\varphi$, with each $\varphi \in S_{\mathrm{ram}}$ integral at every $\iota$, has index at most $\dim S_{\mathrm{ram}}\cdot 2u$.</p>
+</blockquote>
+<p><em>Proof.</em> Take $e_\ell = D_X\,\mathrm{err}_\ell$. Then $\sum e_\ell\log\ell \le D_X\,u \le 2\dim S_{\mathrm{ram}}\,u$. At $\iota \mid \ell$, let $M$ be the module of ramified forms integral at $\iota$, and let $S_\iota$ be as in Input A3. By Lemma 7.2, $s\mathfrak{p}$ maps $S_\iota$ into integral target forms. Since $S_\iota$ has colength in $M$ dividing $\ell^{j}$ with $j \le e_\ell$, a matrix with determinant dividing $\ell^{j}$ carries any family in $M$ into $S_\iota$. Applying $s\mathfrak{p}$ carries the image family to integral forms. ∎ (<code>indexLe_of_mem_image_normalizedPoincare</code>)</p>
+<p><em>Proof of Theorem A(b).</em> Sort the family by translates $s \in t$. Bounds for the index add over a union of families (<code>TwistedLattice.indexLe_card_mul</code>), so Lemma 7.3 gives the bound $|t|\cdot\dim S_{\mathrm{ram}}\cdot 2u$. ∎ (<code>indexLe_normalizedPoincare</code>)</p>
+<p><strong>Status.</strong> The normalising factor, Lemmas 7.1–7.3 and both proofs were read against <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a> at commit <code>72fead1</code>. Inputs A1–A4 and the good-projection step are taken as stated. Writing out their proofs is the next part of the roadmap in §11.</p>
+<h2>§8. Proof of Theorem B: enough forms</h2>
+<p><em>Draft.</em></p>
+<p>This section proves Theorem B of §6. Most of it is linear algebra: a second-moment argument and a greedy covering, both proved in full in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/FewTranslates.lean">FewTranslates</a> and read here. The analytic input is two estimates for the Poincaré map, stated in <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean">SpanningTheorem</a>.</p>
+<p>In this section $\Vert A\Vert$ is the Hilbert–Schmidt norm of a linear map $A$, so $\Vert A\Vert^2 = \mathrm{tr}(A^*A)$, and $\mathrm{pr}_U$ is the orthogonal projection onto $U$.</p>
+<h2>Spreading maps <em>(checked)</em></h2>
+<p>Let $V, W$ be finite-dimensional. A family of maps $B_s : V \to W$ <strong>spreads with error</strong> $\eta$ if, for every subspace $F \subseteq W$ with share $\alpha = \dim F/\dim W$, some $B_s$ has $\dim B_s^{-1}(F) \le \big(\tfrac{1+\alpha}{2} + \eta\big)\dim V$ (<code>IsSpread</code>). A random map would pull a subspace of share $\alpha$ back to share $\alpha$. Spreading asks for a little more than half of that, but for every $F$.</p>
+<blockquote>
+<p><strong>Lemma 8.1 (one translate).</strong> Let a finite group $\Gamma$ act unitarily on $T$. Let $\mathrm{pr}_0$ be the orthogonal projection onto a $\Gamma$-stable subspace $T_0$, and let $B : S \to T$ be linear. Let $\varepsilon \ge 0$, and suppose that</p>
+</blockquote>
+<ul>
+<li>$\mathrm{pr}_0 B$ is a <em>near isometry</em>: $\Vert\mathrm{pr}_0 B\,\mathrm{pr}_U\Vert^2 \ge \dim U - \varepsilon\dim S$ for every subspace $U \subseteq S$;</li>
+<li>the <em>second moment</em> is small: $\dim T_0\cdot\sum_{s \in \Gamma}\Vert B^* s B\Vert^2 \le |\Gamma|\,(1 + \varepsilon)(\dim S)^2$.</li>
+</ul>
+<blockquote>
+<p>Then the maps $\mathrm{pr}_0\,s\,B : S \to T_0$ spread with error $3\varepsilon/2$.</p>
+</blockquote>
+<p><em>Proof.</em> Let $W \subseteq T_0$ have share $\alpha$. First, Cauchy–Schwarz for the Hilbert–Schmidt inner product gives
+$$\sum_s \Vert\mathrm{pr}_W\,s\,B\Vert^2 = \big\langle \mathrm{pr}_W, \textstyle\sum_s sBB^*s^{-1}\big\rangle \le \Vert\mathrm{pr}_W\Vert\cdot\Vert\textstyle\sum_s sBB^*s^{-1}\Vert,$$
+with $\Vert\mathrm{pr}_W\Vert^2 = \dim W$ and $\Vert\sum_s sBB^*s^{-1}\Vert^2 = |\Gamma|\sum_s\Vert B^*sB\Vert^2$. With the second-moment bound and $\sqrt{\alpha(1+\varepsilon)} \le (\alpha + 1 + \varepsilon)/2$, the mean of $\Vert\mathrm{pr}_W\,s\,B\Vert^2$ is at most $\frac{\alpha+1+\varepsilon}{2}\dim S$. Fix $s$ at or below the mean.</p>
+<p>Let $W&#x27; \subseteq S$ be the preimage of $W$ under $\mathrm{pr}_0\,s\,B$. For $v \in W&#x27;$, the vector $\mathrm{pr}_0\,sBv$ lies in $W$. The vector $sBv - \mathrm{pr}_0\,sBv$ is orthogonal to $T_0 \supseteq W$. So $s\,\mathrm{pr}_0 Bv = \mathrm{pr}_0\,sBv = \mathrm{pr}_W\,sBv$, using that $\mathrm{pr}_0$ commutes with $s$. Since $s$ is unitary, $\Vert\mathrm{pr}_0 B\,\mathrm{pr}_{W&#x27;}\Vert \le \Vert\mathrm{pr}_W\,s\,B\Vert$. The near isometry on $U = W&#x27;$ then gives
+$$\dim W&#x27; - \varepsilon\dim S \le \tfrac{\alpha+1+\varepsilon}{2}\dim S,$$
+that is, $\dim W&#x27; \le \big(\tfrac{1+\alpha}{2} + \tfrac{3\varepsilon}{2}\big)\dim S$. ∎ (<code>isSpread_of_second_moment</code>)</p>
+<blockquote>
+<p><strong>Lemma 8.2 (few maps span almost everything).</strong> Let $V, W \ne 0$, let $0 &lt; \varepsilon &lt; 1/16$, and let the maps $B_s : V \to W$ spread with error $3\varepsilon/2$. Then at most $\frac52\big(1 + \log\frac{1}{16\varepsilon}\big)\frac{\dim W}{\dim V}$ of them have images that together span at least $(1 - 16\varepsilon)\dim W$ dimensions.</p>
+</blockquote>
+<p><em>Proof.</em> Choose the maps greedily. Let $F$ be the span chosen so far, of share $\alpha$, and suppose that it misses more than $16\varepsilon\dim W$ dimensions. Spreading gives $s$ with $\dim B_s^{-1}(F) \le (\frac{1+\alpha}{2} + \frac{3\varepsilon}{2})\dim V$. Since $\dim(F + B_sV) = \dim F + \dim V - \dim B_s^{-1}(F)$, the image adds at least $(\frac{1-\alpha}{2} - \frac{3\varepsilon}{2})\dim V$ dimensions. As $16\varepsilon &lt; 1 - \alpha$, this is at least $\frac25(1-\alpha)\dim V$. So the missing dimension is multiplied by at most $1 - \rho \le e^{-\rho}$, where $\rho = \frac{2\dim V}{5\dim W}$; the first step shows $\rho \le 1$. After $l = \lceil\log(1/16\varepsilon)/\rho\rceil$ steps, at most $\max(16\varepsilon, e^{-l\rho})\dim W = 16\varepsilon\dim W$ dimensions are missing. And $l\rho \le 1 + \log(1/16\varepsilon)$ gives the count. ∎ (<code>IsSpread.exists_few_le_finrank_iSup_range</code>)</p>
+<h2>The analytic inputs</h2>
+<p>Let $P$ be the Poincaré map $\mathcal{P}$ times a fixed scalar (<code>scaledPoincare</code>). Let $\bar G$ act on the forms on $Y_0$, and let $e_0$ act as the orthogonal projection onto the target.</p>
+<blockquote>
+<p><strong>Input B1 (near isometry).</strong> $\Vert e_0 P\,\mathrm{pr}_U\Vert^2 \ge \dim U - 5b^{-4}D_X$ for every subspace $U$ of the source. (<code>isNearIsometry_e₀_comp_scaledPoincare</code>; statement read.)</p>
+<p><strong>Input B2 (second moment).</strong> $d\cdot\sum_{s \in \bar G}\Vert P^*sP\Vert^2 \le |\bar G|\,(1 + 9b^{-4})\,D_X^2$. (<code>targetDim_mul_sum_hilbertSchmidtNorm_sq_le</code>; statement read.)</p>
+</blockquote>
+<p>The module note of <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean">SpanningTheorem</a> lists what goes into these. The dimension of the target is counted on a definite space. The blocks of $P^*sP$ are computed by unfolding, with Bessel functions at the real places. The complement of $e_0$ has a small coefficient at $1$. The Lean development combines B1 and B2 with Lemma 8.1, for $\varepsilon = 1/(8b^2)$, which exceeds $9b^{-4}$. It concludes that the maps $|\bar G|\,e_0\,s\,\mathcal{P}$ spread with error $\frac32\cdot\frac{1}{8b^2}$ (<code>isSpread_goodPoincare</code>; statement read). Scalars do not change preimages, so the factor $|\bar G|$ and the scaling of $P$ do not matter.</p>
+<h2>Proof of Theorem B <em>(checked)</em></h2>
+<p>Apply Lemma 8.2 to the maps $|\bar G|\,e_0\,s\,\mathcal{P}$ on all of $S$, with $\varepsilon = 1/(8b^2) &lt; 1/16$. This gives $t$ with
+$$|t|\,D_X \le \tfrac52\big(1 + \log\tfrac{b^2}{2}\big)\,d \le 5d\log(1 + 2b^2),$$
+whose images span at least $(1 - 2/b^2)\,d$ dimensions. Since $\dim S_{\mathrm{ram}} \le D_X$, the first claim holds.</p>
+<p>The maps $s\mathfrak{p}$ are nonzero multiples of these maps, so they have the same images on $S_{\mathrm{ram}}$ (<code>range_normalizedPoincare</code>). Restricting from $S$ to $S_{\mathrm{ram}}$ loses at most $D_X - \dim S_{\mathrm{ram}} \le b^{-8}D_X$ dimensions per translate. In total that is at most $b^{-8}\cdot 5d\log(1 + 2b^2) \le 2d/b^2$. So the images of $S_{\mathrm{ram}}$ span at least $(1 - 2/b^2 - 2/b^2)\,d = (1 - 4/b^2)\,d$ dimensions. Finally $d \ge 1$ (<code>targetDim_pos</code>). ∎ (<code>enough_forms</code>)</p>
+<p><strong>Status.</strong> Lemmas 8.1 and 8.2 and the proof of Theorem B were read against <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/FewTranslates.lean">FewTranslates</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a> at commit <code>72fead1</code>. Inputs B1 and B2, and their combination into <code>isSpread_goodPoincare</code>, are taken as stated.</p>
+<h2>§9. Proof of Theorem C: integral forms are long</h2>
+<p><em>Draft.</em></p>
+<p>This section proves Theorem C of §6. The argument is the product formula, applied once for each prime $\ell$ to a family <em>twisted by a character chosen for</em> $\ell$. The top level follows <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/TwistedLattice.lean">TwistedLattice</a> and was read against them. The inputs about Hecke $L$-values, denominators and single lifts are stated and not proved here.</p>
+<h2>Heights <em>(checked)</em></h2>
+<p>Let $(y_\iota)$ be a family of complex numbers, one for each $\iota \mid \ell$. It has <strong>height at most</strong> $c$ (<code>HeightLe</code>) if there are $H \ne 0$ and reals $h_\infty$ and $h_\ell \ge 0$ with three properties:</p>
+<ul>
+<li>$|\sigma H| \le e^{h_\infty}$ for every automorphism $\sigma$ of $\mathbb{C}$;</li>
+<li>$|\iota(H\,y_\iota)| \le \ell^{h_\ell}$ for every $\iota \mid \ell$;</li>
+<li>$h_\infty + \sum_\ell h_\ell\log\ell \le c$ over every finite set of primes.</li>
+</ul>
+<p>Heights add under products and multiply under powers (<code>HeightLe.mul</code>, <code>HeightLe.pow</code>). The point of the definition is the product formula. For a constant family $z \ne 0$, if $z$ has height at most $c$ and $|\sigma z| \le e^{c&#x27;}$ for every $\sigma$, then $c + c&#x27; \ge 0$ (<code>HeightLe.neg_le_of_norm_map_le</code>). This is the many-dimensional form of "a nonzero integer has absolute value at least $1$" from §5.</p>
+<h2>A twist for each prime <em>(checked)</em></h2>
+<p>For a twist $\xi$ let $Z(\xi) = \det(\Theta_\xi^*\Theta_\xi)$, the volume of $\Theta_\xi$ (<code>chainDeterminant</code>).</p>
+<blockquote>
+<p><strong>Proposition 9.1.</strong> Let every $\Theta_\xi$ be injective. Let $y_1, \dots, y_n, z_1, \dots, z_{n&#x27;}$ be a basis of the target, and for each $\iota \mid \ell$ let $\xi_\iota$ be a twist allowed at $\ell$. Suppose that:</p>
+</blockquote>
+<ul>
+<li>$y$ has covolume at most $c$ and index at most $\delta$;</li>
+<li>there are $\gamma(\xi) \ne 0$ such that $\gamma(\xi)\,\Theta_\xi z_i$ is integral at every $\iota \mid \ell$ with $\xi$ allowed at $\ell$;</li>
+<li>$\Vert\Theta_1 z_i\Vert_\sigma^2 \le e^{b_{\mathrm{short}}}$ for every $\sigma$;</li>
+<li>the families $|\gamma(\xi_\iota)|^{-2}$ and $Z(1)/Z(\xi_\iota)$ have heights at most $b_{\mathrm{denom}}$ and $b_{\mathrm{vol}}$.</li>
+</ul>
+<blockquote>
+<p>Then $c + 2\delta + n&#x27;(b_{\mathrm{short}} + b_{\mathrm{denom}}) + b_{\mathrm{vol}} \ge 0$.</p>
+</blockquote>
+<p><em>Proof.</em> Let $\mathrm{Gram}(\xi)$ be the Gram determinant of $\Theta_\xi y_1, \dots, \Theta_\xi z_{n&#x27;}$. Since the $y_i, z_j$ form a basis, $\mathrm{Gram}(\xi) = Z(\xi)\cdot\mathrm{Gram}_0$, where $\mathrm{Gram}_0$ is the Gram determinant of the basis itself. Hence, for each $\iota$,
+$$\mathrm{Gram}(1) = \Big(|\gamma(\xi_\iota)|^{2n&#x27;}\,\mathrm{Gram}(\xi_\iota)\Big)\cdot\big(|\gamma(\xi_\iota)|^{-2}\big)^{n&#x27;}\cdot\frac{Z(1)}{Z(\xi_\iota)}.$$
+The first factor has height at most $2\delta$ (<code>heightLe_pow_mul_det_gram</code>). At $\iota \mid \ell$, the index supplies matrices at $\iota$ and at its conjugate $\bar\iota$, both of determinant valuation at most $e_\ell$. They make the vectors $\Theta_{\xi_\iota}y_i$ integral, and the $\gamma\,\Theta_{\xi_\iota}z_j$ are integral already. A Gram determinant is linear in one argument and conjugate-linear in the other, so it loses at most $2e_\ell$. The other two factors have heights $n&#x27;b_{\mathrm{denom}}$ and $b_{\mathrm{vol}}$. So the constant $\mathrm{Gram}(1)$ has height at most $2\delta + n&#x27;b_{\mathrm{denom}} + b_{\mathrm{vol}}$.</p>
+<p>$\mathrm{Gram}(1) \ne 0$, because the basis is independent and $\Theta_1$ is injective. Its conjugates are at most $e^{c + n&#x27;b_{\mathrm{short}}}$: the $y$ contribute the covolume bound and each $z_j$ its squared length (<code>CovolumeLe.sumElim</code>, a form of Hadamard's inequality). The product formula above gives the claim. ∎ (<code>TwistedLattice.covolume_add_index_nonneg</code>)</p>
+<p>The twist is chosen <em>per prime</em> because the twisted lifts $\Theta_{\xi_\iota}$ carry the divisibility that the untwisted one lacks. The price is the ratio $Z(1)/Z(\xi_\iota)$, a ratio of Hecke $L$-values, which the inputs below control.</p>
+<h2>The inputs</h2>
+<blockquote>
+<p><strong>Input C1 (a regular family of twists).</strong> There is a family of $m$-fold twists $\xi_\iota$ with three properties. $\mathrm{Nm}\,Q(\xi_\iota)$ is prime to $\ell$. The inverse ratios of Hecke $L$-values at the powers $\xi_\iota^{j}$, $1 \le j \le m$, have height at most $x_1$ (<em>small ratios</em>). Their denominators fit a budget of $u/(mk)$ (<em>regular</em>). (<code>exists_isRegularFamily</code>, <code>New/Congruences</code>; statement read.) The guide places Galois representations, a first-order congruence and Selmer bounds here.</p>
+<p><strong>Input C2 (cost of one lift).</strong> For a regular family and $1 \le j \le m$, the ratio $Z_j(1)/Z_j(\xi_\iota^{j})$ of the volumes of the $j$-th single lift has height at most $d\,k\,(\log b\cdot u/(mk) - \Delta)$. Here $\Delta = \sum_\tau\big(s_\infty(\kappa(\tau)) - s_{\mathrm{fin}}(\kappa(\tau), \tau)\big)$ is the direction amount, so that $h = mk\Delta$. (<code>heightLe_liftDeterminant_ratio</code>, <code>New/OneLift</code>; statement read.)</p>
+<p><strong>Input C3 (factorising the chain).</strong> There is an integer $e$ such that, for every $m$-fold twist $\xi$, $Z(1)/Z(\xi)$ equals $\prod_{j=1}^m Z_j(1)/Z_j(\xi^{j})$ times the $d$-th power of $\big(\mathrm{Nm}\,Q(\xi)^{e/2}\prod_{0 &lt; i &lt; j \le m} q_{ij}(\xi)\big)^{-1}$. Each $q_{ij}(\xi)$ is a product of $t$ ratios of Hecke $L$-values. (<code>exists_chainDeterminant_pos_and_div_chainDeterminant_one_eq</code>; statement read.) The guide derives it from the exchange identity and the two-grid paths of <code>New/Determinant/Exchange</code>.</p>
+<p><strong>Input C4 (auxiliary forms).</strong> There are an integer $e$ and numbers $\gamma(\xi) \ne 0$ with $\gamma(1) = 1$ and $|\gamma(\xi)| = \mathrm{Nm}\,Q(\xi)^{e/2}\prod_{i,j &lt; m}\rho_{ij}(\xi)$, where the $\rho_{ij}$ are again ratios of Hecke values. The target is spanned by forms $z$ with $\gamma(\xi)\,\Theta_\xi z$ integral at every $\iota \mid \ell$ with $\mathrm{Nm}\,Q(\xi)$ prime to $\ell$, and with $\Vert\Theta_1 z\Vert_\sigma^2 \le \exp(2x_1^2b^2)$. (<code>exists_span_isAuxiliaryForm_eq_top</code>; this reduction was read, but <code>exists_span_short_lifts_eq_top</code>, behind it, was not.)</p>
+<p><strong>Input C5.</strong> Every lift $\Theta_\xi$ is injective. (<code>injective_lift_targetLattice</code>; statement read.)</p>
+</blockquote>
+<h2>Two estimates <em>(checked)</em></h2>
+<blockquote>
+<p><strong>Lemma 9.2 (the inverse ratio).</strong> For the family of Input C1, $Z(1)/Z(\xi_\iota)$ has height at most $d\,(b + fa\log^4 b - h)$.</p>
+</blockquote>
+<p><em>Proof.</em> Use Input C3. The power of $\mathrm{Nm}\,Q(\xi_\iota)$ costs nothing, as the Lean proof notes. At most $m^2t$ inverse ratios of Hecke values each have height at most $x_1$, and $m^2tx_1 \le b$. The $d$-th power therefore costs at most $db$. Since $k\log b\cdot u/(mk) = fa\log^4 b/m$, the $m$ single lifts of Input C2 cost at most $m\cdot d\,(fa\log^4 b/m - k\Delta) = d\,(fa\log^4 b - h)$. Add the two. ∎ (<code>heightLe_chainDeterminant_one_div</code>)</p>
+<blockquote>
+<p><strong>Lemma 9.3 (cost of completing).</strong> If $n \ge (1 - 4/b^2)\,d$ and $d = n + n&#x27;$, then $n&#x27;(2x_1^2b^2 + b) \le db$.</p>
+</blockquote>
+<p><em>Proof.</em> $n&#x27; \le 4d/b^2$, and $4(2x_1^2 + b^{-1}) \le b$. ∎ (<code>mul_completion_cost_le</code>)</p>
+<h2>Proof of Theorem C <em>(checked)</em></h2>
+<p>Take the regular family $\xi_\iota$ of Input C1 and the numbers $\gamma$ of Input C4. Since auxiliary forms span the target, the independent family $y$ extends to a basis $y, z$ with $z_1, \dots, z_{n&#x27;}$ auxiliary. Apply Proposition 9.1 with:</p>
+<ul>
+<li>$b_{\mathrm{short}} = 2x_1^2b^2$, by Input C4;</li>
+<li>$b_{\mathrm{denom}} = b$, because $|\gamma(\xi_\iota)|^{-2}$ is the square of $\mathrm{Nm}\,Q^{-e/2}$ times $m^2$ inverse ratios of height at most $x_1$ each, and $2m^2tx_1 \le b$;</li>
+<li>$b_{\mathrm{vol}} = d\,(b + fa\log^4 b - h)$, by Lemma 9.2;</li>
+<li>injectivity, by Input C5.</li>
+</ul>
+<p>This gives
+$$0 \le c + 2\delta + n&#x27;(2x_1^2b^2 + b) + d\,(b + fa\log^4 b - h).$$
+By Lemma 9.3 the third term is at most $db$. Since $b \le fa\log^4 b$, both terms $db$ are absorbed, and $c + 2\delta \ge d\,(h - 3fa\log^4 b)$. ∎ (<code>integral_forms_long</code>)</p>
+<p><strong>Status.</strong> Heights, Proposition 9.1, Lemmas 9.2 and 9.3 and the proof of Theorem C were read against <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/TwistedLattice.lean">TwistedLattice</a> at commit <code>72fead1</code>. The heights calculus (<code>HeightLe.mul</code>, <code>.pow</code>, <code>.neg_le_of_norm_map_le</code>) and <code>heightLe_pow_mul_det_gram</code> were read for their statements and the outline of their proofs. Inputs C1–C5 are taken as stated. Together they hold most of the arithmetic of the proof: Hecke $L$-values, the exchange identity, and congruences with Selmer bounds.</p>
+<h2>§10. The shorter proof: an index of its main statements</h2>
 <p><em>Checked against the Lean.</em></p>
 <p>The main statements of the shorter proof (<a rel="noopener" href="https://github.com/lsernau/grh-lean">lsernau/grh-lean</a>, Apache-2.0, commit <code>72fead1</code>), in proof order. Each entry links to its file and to the section of this paper that uses it. The italic note says how far it was read here: <em>statement read</em> means the statement was compared with how this paper states it; <em>statement and proof read</em> means the Lean proof was followed as well.</p>
 <h2>The theorems</h2>
@@ -302,27 +459,61 @@ for all large integers $x$ (<code>eventually_primeRemainder_natCast_le</code>). 
 </ul>
 <h2>The three theorems (§6)</h2>
 <ul>
-<li><code>New.Data.span_short_integralRamified_eq_top</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): Theorem A(a): short integral source forms span the source. §5, §6. <em>statement read.</em></li>
-<li><code>New.Data.indexLe_normalizedPoincare</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): Theorem A(b): the index of a family of translates is at most $|t|\cdot\dim(\mathrm{source})\cdot 2fa\log^3 b$. §5, §6. <em>statement read.</em></li>
-<li><code>New.Data.enough_forms</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): Theorem B: few translates span almost all of the target. §5, §6. <em>statement read.</em></li>
-<li><code>New.Data.integral_forms_long</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a>): Theorem C: covolume $+\,2\cdot$index $\ge \dim\,(h - 3fa\log^4 b)$. §5, §6. <em>statement read.</em></li>
+<li><code>New.Data.span_short_integralRamified_eq_top</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): Theorem A(a): short integral source forms span the source. §5, §6, §7. <em>statement and proof read.</em></li>
+<li><code>New.Data.indexLe_normalizedPoincare</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): Theorem A(b): the index of a family of translates is at most $|t|\cdot\dim(\mathrm{source})\cdot 2fa\log^3 b$. §5, §6, §7. <em>statement and proof read.</em></li>
+<li><code>New.Data.enough_forms</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): Theorem B: few translates span almost all of the target. §5, §6, §8. <em>statement and proof read.</em></li>
+<li><code>New.Data.integral_forms_long</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a>): Theorem C: covolume $+\,2\cdot$index $\ge d\,(h - 3fa\log^4 b)$. §5, §6, §9. <em>statement and proof read.</em></li>
 <li><code>New.TwistedLattice.covolumeLe_of_normSqAt_le</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/TwistedLattice.lean">TwistedLattice</a>): Hadamard's inequality for twisted lattices. §5. <em>statement read.</em></li>
 </ul>
-<p>Not yet indexed: the internals of Theorems A–C (the seesaw identity, the second moment, the twists and Hecke $L$-values) and the background files in <code>Lib</code>. The repository's own <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/INDEX.md">INDEX.md</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md">GUIDE.md</a> list every file.</p>
-<h2>§8. Sections still to be written</h2>
+<h2>Theorem A (§7)</h2>
+<ul>
+<li><code>New.Data.log_invGainFactor_le</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): the size of the normalising factor $c_B$ (Lemma 7.1). §7. <em>statement and proof read.</em></li>
+<li><code>New.Data.normalizedPoincare_mem_integralVectors</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): divisibility of the chain makes $s\mathfrak{p}\,\varphi$ integral (Lemma 7.2). §7. <em>statement and proof read.</em></li>
+<li><code>New.Data.indexLe_of_mem_image_normalizedPoincare</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/ShortAndEnough.lean">ShortAndEnough</a>): the index of one translate (Lemma 7.3). §7. <em>statement and proof read.</em></li>
+<li><code>New.Data.seesaw_identity</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Seesaw/SeesawIdentity.lean">SeesawIdentity</a>): the seesaw identity (Input A1). §7. <em>statement read.</em></li>
+<li><code>New.Data.weylNormSq_compositeLift_le</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Size/ArchimedeanSize.lean">ArchimedeanSize</a>): the size of the composite lift (Input A2). §7. <em>statement read.</em></li>
+<li><code>New.Data.exists_err_gaugeLe_compositeLift</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Divisibility/LocalDivisibility.lean">LocalDivisibility</a>): the divisibility of the composite lift (Input A3). §7. <em>statement read.</em></li>
+<li><code>New.Data.span_isShort_ramifiedSourceForms_eq_top</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/UpperBound/Size/ShortColumns.lean">ShortColumns</a>): short source forms span (Input A4). §7. <em>statement read.</em></li>
+</ul>
+<h2>Theorem B (§8)</h2>
+<ul>
+<li><code>New.isSpread_of_second_moment</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/FewTranslates.lean">FewTranslates</a>): a near isometry with small second moment spreads (Lemma 8.1). §8. <em>statement and proof read.</em></li>
+<li><code>New.IsSpread.exists_few_le_finrank_iSup_range</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/FewTranslates.lean">FewTranslates</a>): few spreading maps span almost everything (Lemma 8.2). §8. <em>statement and proof read.</em></li>
+<li><code>New.Data.isNearIsometry_e₀_comp_scaledPoincare</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean">SpanningTheorem</a>): the Poincaré map is a near isometry onto the target (Input B1). §8. <em>statement read.</em></li>
+<li><code>New.Data.targetDim_mul_sum_hilbertSchmidtNorm_sq_le</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean">SpanningTheorem</a>): the second moment of the Poincaré map (Input B2). §8. <em>statement read.</em></li>
+<li><code>New.Data.isSpread_goodPoincare</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean">SpanningTheorem</a>): the translates of the projected Poincaré map spread. §8. <em>statement read.</em></li>
+</ul>
+<h2>Theorem C (§9)</h2>
+<ul>
+<li><code>New.HeightLe</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/Heights.lean">Heights</a>): the height of a family of numbers indexed by primes and embeddings. §9. <em>statement read.</em></li>
+<li><code>New.TwistedLattice.covolume_add_index_nonneg</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Reduction/Lattices/TwistedLattice.lean">TwistedLattice</a>): the product formula with a twist for each prime (Proposition 9.1). §9. <em>statement and proof read.</em></li>
+<li><code>New.Data.heightLe_chainDeterminant_one_div</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a>): the height of $Z(1)/Z(\xi_\iota)$ (Lemma 9.2). §9. <em>statement and proof read.</em></li>
+<li><code>New.Data.mul_completion_cost_le</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a>): the cost of completing to a basis (Lemma 9.3). §9. <em>statement and proof read.</em></li>
+<li><code>New.exists_isRegularFamily</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Congruences/FitTwistsExist.lean">FitTwistsExist</a>): a regular family of twists exists (Input C1). §9. <em>statement read.</em></li>
+<li><code>New.Data.heightLe_liftDeterminant_ratio</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/OneLift/LiftVolumeHeight.lean">LiftVolumeHeight</a>): the cost of one lift (Input C2). §9. <em>statement read.</em></li>
+<li><code>New.Data.exists_span_isAuxiliaryForm_eq_top</code> (<a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Determinant/Twist/LongForms.lean">LongForms</a>): auxiliary forms span the target (Input C4). §9. <em>reduction read; its input not.</em></li>
+</ul>
+<p>Not yet indexed: the proofs of the inputs of §7–§9 (the seesaw identity, the size and divisibility of the chain, the second moment, the regular family of twists, single lifts and Hecke $L$-values) and the background files in <code>Lib</code>. The repository's own <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/INDEX.md">INDEX.md</a> and <a rel="noopener" href="https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/GUIDE.md">GUIDE.md</a> list every file.</p>
+<h2>§11. Sections still to be written</h2>
 <p><em>Outline only.</em></p>
 <p>The end goal is a complete human-readable proof of the generalized Riemann Hypothesis for Dirichlet $L$-functions. Following the shorter proof, what remains, in order:</p>
 <ol>
 <li>The zero-density estimate for quadratic twists behind Lemma 4.7, written out (now only sketched).</li>
-<li>The objects of the construction: the CM field $E$, the places $\Phi_a$ and $\Phi_b$, source and target forms, the chain of lifts, and the scales.</li>
-<li>Theorem A: the seesaw identity, then size and divisibility of the composite lift.</li>
-<li>Theorem B: the second moment and the spanning theorem.</li>
-<li>Theorem C: twists for each prime, the exchange identity, Hecke $L$-values and their denominators.</li>
-<li>Why $m$ cannot exceed about $\sqrt x$: the error terms of Theorems A–C as functions of $m$.</li>
+<li>The construction itself: the CM field $E$, the places $\Phi_a$ and $\Phi_b$, the spaces $X_j$ and $Y_j$, source and target forms, the chain of lifts, and the scales.</li>
+<li>The inputs of Theorem A (§7): the seesaw identity, then the size and the divisibility of the composite lift, and the spanning by short source forms.</li>
+<li>The inputs of Theorem B (§8): the near isometry and the second moment of the Poincaré map (unfolding, Bessel functions, the idempotent $e_0$).</li>
+<li>The inputs of Theorem C (§9): the regular family of twists (congruences, Galois representations, Selmer bounds), the cost of one lift, the factorisation of $Z(\xi)$ by the exchange identity, and the auxiliary forms.</li>
+<li>Why $m$ cannot exceed about $\sqrt x$: the error terms of the inputs as functions of $m$.</li>
 <li>The background results of <code>Lib</code>, each matched with a published theorem or proved.</li>
 </ol>
-<p>Done so far: the proof of Theorem 4.1 from Landau's lemma (§4) and the main inequality with its consequences (§5). The original route of §3 continues to be read statement by statement on the main page. To help with either, <a rel="noopener" href="https://riemannstatementaday.github.io/#send">send a reading</a>.</p>
-<h2>§9. Other accounts</h2>
+<p>Done so far:</p>
+<ul>
+<li>the proof of Theorem 4.1 from Landau's lemma (§4);</li>
+<li>the main inequality with its consequences (§5);</li>
+<li>the top-level proofs of Theorems A, B and C from their inputs (§7–§9).</li>
+</ul>
+<p>The original route of §3 continues to be read statement by statement on the main page. To help with either, <a rel="noopener" href="https://riemannstatementaday.github.io/#send">send a reading</a>.</p>
+<h2>§12. Other accounts</h2>
 <p><em>Draft.</em></p>
 <p>Several groups are writing human-readable accounts of the two proofs. They are independent of this page and of one another, and none of them is complete. In alphabetical order of where they live:</p>
 <ul>
